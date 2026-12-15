@@ -73,6 +73,7 @@ nav button.on{color:var(--a)}
 @keyframes inR{from{transform:translateX(40px);opacity:.4}}@keyframes inL{from{transform:translateX(-40px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.view.inR,.view.inL{animation:none}}
 .drill{padding:12px 0;border-top:1px solid var(--line)}
+button.hold{min-height:0;padding:6px 10px;font-size:13px;margin-top:6px;flex:none}.list li button.hold{margin-top:0}
 button.tick{flex:none;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:none;border:2px solid #4a4e55;color:transparent;font-size:18px;line-height:1;display:grid;place-items:center;margin-left:auto}
 button.tick[aria-pressed=true]{background:var(--a);border-color:var(--a);color:var(--at,#111)}
 .dt{display:flex;gap:10px;align-items:flex-start}.dt>div{flex:1}.drill.done h3,.list li.done .n{opacity:.55;text-decoration:line-through}
@@ -243,7 +244,7 @@ const LIB={
  push:[
   {t:'Push-up sets',eq:'none',d:(l,m)=>`${l+1} sets of ${Math.max(3,Math.round((m||8)*(0.45+0.08*l)))}, rest 60–90 s. Chest near the floor, body straight.`},
   {t:'Slow negatives',eq:'none',d:l=>`${l+2} sets of 5: lower for 3 seconds, push up however you can (knees down is fine).`},
-  {t:'Push-up ladder',eq:'none',d:l=>`1, 2, 3, 4, 5 reps with 10 s rest between steps. Climb the ladder ${l} time${l>1?'s':''}.`},
+  {t:'Push-up ladder',eq:'none',d:l=>`Do 1 push-up, rest 10 s, then 2, rest, 3, rest, 4, rest, 5. That is one ladder (15 reps). Do ${l} ladder${l>1?'s':''}, 2 minutes rest between.`},
   {t:'Pyramid down',eq:'none',d:(l,m)=>`One set to a clean max, then ${l+1} sets of half that number with 45 s rest. Your max today goes in a note, not the test log.`},
   {t:'Plank shoulder taps',eq:'none',d:l=>`${l+1} × 20 taps, hips still. Builds the trunk that keeps push-ups straight late in the set.`},
   {t:'Close-grip incline push-ups',eq:'none',d:l=>`${l+1} × 8 on a bench or bed edge, elbows tucked. Triceps finish the last reps.`}],
@@ -419,7 +420,7 @@ const PB=['Pushups-0','Pushups-1'],SU=['Sit-Up-0','Sit-Up-1'],RN=['Jogging_Tread
 const P2=id=>[id+'-0',id+'-1'];
 const PH={
  'Sit down to a chair and stand up':P2('Dumbbell_Squat_To_A_Bench'),'Push-ups, hands on a bed or bench':P2('Incline_Push-Up'),
- 'Band rows':P2('Bent_Over_Two-Dumbbell_Row'),'Dumbbell or band overhead press':P2('Shoulder_Press_-_With_Bands'),
+ 'Band rows':P2('Seated_Cable_Rows'),'Dumbbell or band overhead press':P2('Shoulder_Press_-_With_Bands'),
  'Plank':['Plank-1'],'Run and walk, 20 minutes':RN,'Hard intervals':RN,'Easy long run':RN,
  'Push-up sets':PB,'Slow negatives':PB,'Push-up ladder':PB,'Pyramid down':PB,'test-push':PB,'Plank shoulder taps':['Pushups-0'],
  'Close-grip incline push-ups':P2('Push-Ups_-_Close_Triceps_Position'),
@@ -431,7 +432,7 @@ const PH={
  'Wrist curls':P2('Seated_Dumbbell_Palms-Up_Wrist_Curl'),'Stair or hill repeats':P2('Step-up_with_Knee_Raise'),
  'Turn practice':TC,'Stop and go':TC,'Skater hops':P2('Lateral_Bound'),
 };
-const PHNOTE={'Sit down to a chair and stand up':'No weights needed: arms out in front, any chair.','Close-grip incline push-ups':'Same hand position, but with your hands up on a bench or bed.','Run and walk, 20 minutes':'Outside or on a treadmill.','Hard intervals':'Outside or on a treadmill.','Easy long run':'Outside or on a treadmill.','Feet-held sit-up sets':'The photo shows hands behind the head. For the test, cross your arms on your chest.','30-second bursts':'Cross your arms on your chest, not behind your head as in the photo.','test-feet':'Arms crossed on your chest, not behind your head as in the photo.','Band rows':'Photos show dumbbells; a band works the same way.','Wedge sit-ups':'Photos show a partial sit-up; add a wedge under your back.','Feet-down crunch to 45°':'Keep your arms crossed and feet free, unlike the photo.','Stair or hill repeats':'Same knee drive, but running up stairs or a hill.','Turn practice':'Plant, turn, and go back the way you came.','Hanging knee raises':'Knees to hip height is enough to start.','test-situp':'Test form: arms crossed, feet on the ground, not held.','Slow sit-up lowers':'Arms crossed, feet flat; take 4 s to go down.'};
+const PHNOTE={'Sit down to a chair and stand up':'No weights needed: arms out in front, any chair.','Close-grip incline push-ups':'Same hand position, but with your hands up on a bench or bed.','Run and walk, 20 minutes':'Outside or on a treadmill.','Hard intervals':'Outside or on a treadmill.','Easy long run':'Outside or on a treadmill.','Feet-held sit-up sets':'The photo shows hands behind the head. For the test, cross your arms on your chest.','30-second bursts':'Cross your arms on your chest, not behind your head as in the photo.','test-feet':'Arms crossed on your chest, not behind your head as in the photo.','Band rows':'Photos show a cable machine; at home, loop the band round your feet instead.','Wedge sit-ups':'Photos show a partial sit-up; add a wedge under your back.','Feet-down crunch to 45°':'Keep your arms crossed and feet free, unlike the photo.','Stair or hill repeats':'Same knee drive, but running up stairs or a hill.','Turn practice':'Plant, turn, and go back the way you came.','Hanging knee raises':'Knees to hip height is enough to start.','test-situp':'Test form: arms crossed, feet on the ground, not held.','Slow sit-up lowers':'Arms crossed, feet flat; take 4 s to go down.'};
 function photos(key,d){
   const ph=PH[key];if(!ph)return'';
   const lab=d.c||[];
@@ -458,14 +459,14 @@ const F=['floor'];
 const INFO={
  'Sit down to a chair and stand up':{c:['Sit back, arms forward','Stand tall through the heels'],q:[[0,84,6,58,48,'knees over toes'],[1,84,62,52,70,'heels down']],a:'chairSit',b:'standFwd',props:['floor','chair'],s:['Stand in front of a chair, feet hip-width apart.','Sit back slowly until you touch the seat, arms out in front for balance.','Drive through your heels to stand tall. Don\'t use your hands.'],tip:'Knees track over your toes, not inward.'},
  'Push-ups, hands on a bed or bench':{c:['Arms straight, body in line','Chest down to the edge'],q:[[0,44,30,,,'straight line',[14,68,84,36]],[1,58,32,72,46,'elbows ~45°']],a:'incTop',b:'incBot',props:['floor','bench'],s:['Hands on the edge of a bed or bench, a bit wider than your shoulders.','Walk your feet back until your body is one straight line.','Lower your chest to the edge, then push back up.'],tip:'The lower the surface, the harder it is. Move toward the floor as it gets easy.'},
- 'Band rows':{c:['Arms long, band tight','Elbows back, squeeze'],q:[[1,30,22,42,34,'squeeze shoulder blades']],a:'rowStart',b:'rowEnd',props:['floor','band'],s:['Loop a band round something solid at chest height.','Stand tall, arms straight, holding the band.','Pull your elbows back past your ribs and squeeze your shoulder blades together. Return slowly.'],tip:'Keep your shoulders down, away from your ears.'},
+ 'Band rows':{c:['Arms long, band tight','Elbows back, squeeze'],q:[[1,30,22,42,34,'squeeze shoulder blades']],a:'rowStart',b:'rowEnd',props:['floor','band'],s:['Sit on the floor, legs out straight, knees slightly bent.','Loop the middle of the band round the soles of your feet and hold an end in each hand, arms straight.','Sit tall and pull your elbows back past your ribs, squeezing your shoulder blades together. Return slowly.'],tip:'Keep your shoulders down, away from your ears.'},
  'Dumbbell or band overhead press':{c:['Hands at shoulders','Press to lockout'],q:[[1,80,4,56,2,'arms by ears'],[0,80,46,50,44,'glutes tight']],a:'pressDown',b:'pressUp',props:['floor','bandUp'],s:['Stand on the band (or hold dumbbells) with your hands at shoulder height.','Press straight up until your arms are locked out by your ears.','Lower under control to your shoulders.'],tip:'Squeeze your glutes so your lower back doesn\'t arch.'},
  'Plank':{c:['Forearms down, body straight'],q:[[0,46,44,,,'hips level',[14,68,82,52]],[0,90,80,76,70,'elbows under shoulders']],a:'plank',props:F,s:['Forearms on the floor, elbows under your shoulders.','Lift onto your toes so your body is a straight line.','Hold, breathing normally.'],tip:'Hips level, not sagging or piked up.'},
  'Run and walk, 20 minutes':{c:['Run 1 minute, easy','Walk 2 minutes'],q:[[0,92,10,62,30,'relaxed arms']],a:'run1',b:'run2',props:F,s:['Walk 3 minutes to warm up.','Run 1 minute at an easy pace, then walk 2 minutes. Repeat to 20 minutes.','Lengthen the runs as it gets easier.'],tip:'Easy means you could still talk in short sentences.'},
  'Push-up sets':{c:['Top: arms straight','Bottom: chest a fist off floor'],q:[[0,44,36,,,'body straight',[14,68,84,43]],[1,58,44,68,56,'elbows ~45°']],a:'pushTop',b:'pushBot',props:F,s:['Hands just wider than your shoulders, body in a straight line from head to heels.','Lower until your chest is a fist from the floor, elbows about 45° from your body.','Push the floor away until your arms are straight.'],tip:'This is the test standard. Stop the set when the form breaks.'},
  'Slow negatives':{c:['Start at the top','3 seconds down'],q:[[1,46,46,,,'slow']],a:'pushTop',b:'pushBot',props:F,s:['Start at the top of a push-up.','Take a full 3 seconds to lower to the floor.','Get back to the top any way you can, knees down is fine, and repeat.'],tip:'Lowering slowly builds strength faster than half reps.'},
- 'Push-up ladder':{c:['1 rep, rest 10 s','then 2, 3, 4, 5'],q:[[0,44,36,,,'body straight',[14,68,84,43]]],a:'pushTop',b:'pushBot',props:F,s:['Do 1 push-up, rest 10 seconds.','Do 2, rest 10 seconds, then 3, then 4, then 5.','That\'s one ladder: 15 good reps.'],tip:'If you can\'t finish a rung with clean form, stop the ladder there.'},
- 'Pyramid down':{c:['One max set','Then half sets'],q:[[0,44,36,,,'body straight',[14,68,84,43]]],a:'pushTop',b:'pushBot',props:F,s:['Do one set of push-ups to a clean max.','Rest 45 seconds, then do half that number.','Repeat the half sets for the sets shown.'],tip:'Use it once a week at most, it is hard work.'},
+ 'Push-up ladder':{c:['Top: arms straight','Bottom: chest a fist off floor'],q:[[0,44,36,,,'body straight',[14,68,84,43]]],a:'pushTop',b:'pushBot',props:F,s:['A ladder is 5 mini-sets that go up by one rep each time: 1 push-up, then 2, then 3, then 4, then 5.','Rest 10 seconds after each mini-set. Stay in position or drop to your knees to rest.','After the set of 5 you have done 15 push-ups: that is one ladder. If the plan says 2 or 3 ladders, rest 2 minutes and start again from 1.'],tip:'If you can\'t finish a rung with clean form, stop the ladder there.'},
+ 'Pyramid down':{c:['Top: arms straight','Bottom: chest a fist off floor'],q:[[0,44,36,,,'body straight',[14,68,84,43]]],a:'pushTop',b:'pushBot',props:F,s:['Do one set of push-ups to a clean max.','Rest 45 seconds, then do half that number.','Repeat the half sets for the sets shown.'],tip:'Use it once a week at most, it is hard work.'},
  'Plank shoulder taps':{c:['Push-up position','Tap opposite shoulder'],q:[[1,40,40,48,56,'hips still']],a:'pushTop',b:'tapTop',props:F,s:['Start at the top of a push-up, feet a bit wider.','Lift one hand and tap the opposite shoulder.','Put it down and switch. Keep your hips still the whole time.'],tip:'Widen your feet if your hips rock side to side.'},
  'Close-grip incline push-ups':{c:['Hands narrow on bench','Elbows brush ribs'],q:[[1,56,30,68,40,'elbows in']],a:'incTop',b:'incBot',props:['floor','bench'],s:['Hands on a bench or bed, shoulder-width or a bit narrower.','Lower your chest with elbows brushing your ribs.','Press back up, finishing with straight arms.'],tip:'Works the triceps that give out at the end of a push-up set.'},
  'Feet-held sit-up sets':{c:['Shoulders down','Elbows to knees'],q:[[0,62,44,74,58,'arms crossed'],[1,22,44,38,51,'elbows touch knees'],[1,12,62,24,70,'feet held']],a:'lie',b:'situpUp',props:F,s:['Lie back, knees bent, feet hooked under a bed or couch.','Cross your arms on your chest.','Curl up until your elbows touch your knees, then lower until your shoulder blades touch.'],tip:'This is how the test counts them. Breathe out on the way up.'},
@@ -535,6 +536,9 @@ function header(){
 }
 
 /* ---------- Today ---------- */
+const TIMED=['Plank','Hollow hold','Dead hang','Fingertip plank','30-second bursts','Stair or hill repeats','Hard intervals','Hamstring and hip flexor stretch'];
+function holdSecs(t,d){if(!TIMED.includes(t))return 0;d=String(d||'');let m=d.match(/(\d+)\s*s\b/);if(m)return +m[1];m=d.match(/(\d+)\s*minutes?/);if(m)return +m[1]*60;m=d.match(/(\d+)–(\d+)/);return m?+m[2]:0}
+const holdBtn=(t,d)=>{const n=holdSecs(t,d);return n?`<button class="sec hold" data-hold="${n}" data-hname="${esc(t)}" aria-label="Timer for ${esc(t)}, ${n} seconds">⏱ ${n>=60?n/60+' min':n+' s'}</button>`:''};
 const tickBtn=(id,on,label)=>`<button class="tick" data-tick="${esc(id)}" aria-pressed="${!!on}" aria-label="${on?'Done: ':'Mark done: '}${esc(label)}">✓</button>`;
 function renderToday(){
   const t=today(),dd=dayDone(t),p=plan();
@@ -555,12 +559,12 @@ function renderToday(){
   }else{
   if(afterTest&&restLeft)h+=`<div class="card"><div class="row"><h3>Test was yesterday</h3><button class="or" data-rest>Rest today</button></div><p class="mute">A day off after the weekly test helps you recover. ${restLeft} rest day${restLeft===1?'':'s'} left this week.</p></div>`;
   if(due)h+=`<div class="card feature"><div class="row"><h2>Weekly test${isPref?' today':' this week'}</h2><span class="tag" style="background:var(--navy);color:var(--a)">${isPref?DOW[pref]:'Any day'}</span></div><p class="mute">All seven events plus a weigh-in, beep test last. Skip any you can't do this week and log the rest.</p><button class="or" data-go="test">Start weekly test</button></div>`;
-  h+=`<div class="card"><div class="row"><h2>Tonight's ${rounds*5} minutes</h2>${dd.base?'<span class="tag met">Done</span>':''}</div><p class="mute">Before you brush your teeth. ${rounds} rounds, steady pace. On a wrecked night, one round still counts.</p><ul class="list">${BASE.map(b=>{const on=(dd.rounds||0)>=rounds||dd.ticks?.['b:'+b[0]];return `<li class="${on?'done':''}"><span class="n">${infoBtn(b[0])}${b[0]}</span><b>${b[1]}</b>&nbsp;<span class="mute">${b[2]}</span>${tickBtn('b:'+b[0],on,b[0])}</li>`}).join('')}</ul>${(dd.rounds||0)<rounds?`<p class="mute" style="margin:6px 0 0">Tick each one as you go. Finishing the list completes round ${(dd.rounds||0)+1} of ${rounds}.</p>`:''}
+  h+=`<div class="card"><div class="row"><h2>Tonight's ${rounds*5} minutes</h2>${dd.base?'<span class="tag met">Done</span>':''}</div><p class="mute">Before you brush your teeth. ${rounds} rounds, steady pace. On a wrecked night, one round still counts.</p><ul class="list">${BASE.map(b=>{const on=(dd.rounds||0)>=rounds||dd.ticks?.['b:'+b[0]];return `<li class="${on?'done':''}"><span class="n">${infoBtn(b[0])}${b[0]}</span><b>${b[1]}</b>&nbsp;<span class="mute">${b[2]}</span>${holdBtn(b[0],b[1])}${tickBtn('b:'+b[0],on,b[0])}</li>`}).join('')}</ul>${(dd.rounds||0)<rounds?`<p class="mute" style="margin:6px 0 0">Tick each one as you go. Finishing the list completes round ${(dd.rounds||0)+1} of ${rounds}.</p>`:''}
   <div class="row" style="margin-top:10px">${Array.from({length:rounds},(_,i)=>`<button class="sec" data-round="${i+1}" aria-pressed="${(dd.rounds||0)>i}">${(dd.rounds||0)>i?'✓ ':''}Round ${i+1}</button>`).join('')}</div></div>`;
-  if(p.focus.length)h+=`<div class="card"><div class="row"><h2>Catch-up focus</h2>${dd.focus?'<span class="tag met">Done</span>':''}</div><p class="mute">Picked from your latest weekly test: the events furthest behind the pace you need for ${nice(S.set.testDate)}. Do after the rounds above.</p><button class="${S.set.away?'or':'sec'}" data-away style="margin-bottom:6px">${S.set.away?'Travel mode on: no-equipment options':'Travelling? Show no-equipment options'}</button>${p.focus.map(f=>{const on=dd.focus||dd.ticks?.['f:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div></div>${tickBtn('f:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.focus?'sec':''}" data-mark="focus" style="margin-top:8px">${dd.focus?'Undo':'Mark focus done'}</button></div>`;
+  if(p.focus.length)h+=`<div class="card"><div class="row"><h2>Catch-up focus</h2>${dd.focus?'<span class="tag met">Done</span>':''}</div><p class="mute">Picked from your latest weekly test: the events furthest behind the pace you need for ${nice(S.set.testDate)}. Do after the rounds above.</p><button class="${S.set.away?'or':'sec'}" data-away style="margin-bottom:6px">${S.set.away?'Travel mode on: no-equipment options':'Travelling? Show no-equipment options'}</button>${p.focus.map(f=>{const on=dd.focus||dd.ticks?.['f:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${tickBtn('f:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.focus?'sec':''}" data-mark="focus" style="margin-top:8px">${dd.focus?'Undo':'Mark focus done'}</button></div>`;
   if(runOn||p.run.length){
     h+=`<div class="card"><div class="row"><h2>Run session</h2><span class="tag ${runOn&&sess>=runTarget?'met':'on'}">${runOn?`${sess} of ${runTarget} this week`:'From '+nice(S.set.runFrom)}</span></div>`;
-    if(runOn){h+=`<p class="mute">When a chance comes up, in daylight. Not on the same day as the weekly test.</p>${(()=>{const on=dd.session||dd.ticks?.['r:base'];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn('Run and walk, 20 minutes')}Run and walk, 20 minutes</h3><div>Run 1 minute, walk 2 minutes, repeat. Lengthen the runs as it gets easier. Sharp ankle pain or swelling means walk this week.</div></div>${tickBtn('r:base',on,'Run and walk')}</div>`})()}${p.run.map(f=>{const on=dd.session||dd.ticks?.['r:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}Then: ${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div></div>${tickBtn('r:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.session?'sec':''}" data-mark="session" style="margin-top:8px">${dd.session?'Undo':'Mark session done'}</button>`}
+    if(runOn){h+=`<p class="mute">When a chance comes up, in daylight. Not on the same day as the weekly test.</p>${(()=>{const on=dd.session||dd.ticks?.['r:base'];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn('Run and walk, 20 minutes')}Run and walk, 20 minutes</h3><div>Run 1 minute, walk 2 minutes, repeat. Lengthen the runs as it gets easier. Sharp ankle pain or swelling means walk this week.</div></div>${tickBtn('r:base',on,'Run and walk')}</div>`})()}${p.run.map(f=>{const on=dd.session||dd.ticks?.['r:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}Then: ${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${tickBtn('r:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.session?'sec':''}" data-mark="session" style="margin-top:8px">${dd.session?'Undo':'Mark session done'}</button>`}
     else h+=`<p class="mute">Until then, walk: take the stairs, walk the terminal instead of sitting in the lounge. Runs start ${nice(S.set.runFrom)}.</p>`;
     h+='</div>';
   }
@@ -751,11 +755,14 @@ function buildSchedule(t0){ // times at which each shuttle ends
   SHUTTLES.forEach((n,i)=>{const L=i+1,dur=20/(speed(L)/3.6);for(let s=1;s<=n;s++){t+=dur;out.push({L,s,t,dur,last:s===n})}});return out;
 }
 function openPlayer(mode){
-  $('player').classList.add('on');$('p-title').textContent=mode==='beep'?'Beep test':mode==='watch'?'Illinois stopwatch':mode==='push'?'Push-ups, 60 s':'Feet-held sit-ups, 60 s';
+  $('player').classList.add('on');$('p-title').textContent=mode==='beep'?'Beep test':mode==='watch'?'Illinois stopwatch':mode==='push'?'Push-ups, 60 s':mode==='hold'?hold.name:'Feet-held sit-ups, 60 s';
   $('player').dataset.mode=mode;resetPlayer();
 }
 function resetPlayer(){
   const m=$('player').dataset.mode;
+  if(m==='hold'){$('p-lv').textContent='0';$('p-sh').textContent=`target ${hold.n} s`;$('p-arc').style.strokeDashoffset=276.5;
+    $('p-info').textContent=`Press Start, then get in position: 5 beeps count down, a long beep means go. Beeps every 10 s, 3 beeps before ${hold.n} s and a long beep at ${hold.n} s. It keeps counting if you go longer; press Stop when you finish.`;
+    $('p-ctl').innerHTML=`<button class="or big" id="p-start">Start</button><button class="sec" id="p-snd">Test sound</button>`;return}
   if(m==='push'||m==='feet'){$('p-lv').textContent='60';$('p-sh').textContent='Ready';$('p-arc').style.strokeDashoffset=276.5;
     $('p-info').textContent='Press Start, then get in position: 5 beeps count down, a long beep means go. Tap the big button for each clean rep, or count in your head. Beeps at 30 s and 10 s left, and a long beep at the end.';
     $('p-ctl').innerHTML=`<button class="or big" id="p-start">Start</button><button class="sec" id="p-snd">Test sound</button>`;return}
@@ -806,6 +813,34 @@ async function startWatch(){
     if(now<sw.go){$('p-lv').textContent=Math.ceil(sw.go-now);$('p-sh').textContent='Get in position';$('w-stop').textContent='Cancel'}
     else{$('p-lv').textContent=(now-sw.go).toFixed(2);$('p-sh').textContent='seconds';$('w-stop').textContent='Stop'}
     requestAnimationFrame(loop)};loop();
+}
+/* hold timer for timed exercises: 5 s countdown, counts up, beeps at the target */
+let hold={n:30,name:''},hr=null;
+async function startHold(){
+  ac??=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  const n=hold.n,a0=ac.currentTime+5.1,w0=performance.now()/1000+5.1;
+  for(let i=5;i>=1;i--)tone(a0-i,660,0.15,0.5);
+  tone(a0,1046,0.5,0.7);
+  for(let t=10;t<n-3;t+=10)tone(a0+t,880,0.08,0.35);
+  for(let i=3;i>=1;i--)if(n-i>0)tone(a0+n-i,660,0.15,0.5);
+  tone(a0+n,1046,0.9,0.8);
+  const me=hr={go:w0,n,done:false,said:false};
+  $('p-ctl').innerHTML=`<button class="or big" id="h-stop">Cancel</button>`;
+  const loop=()=>{if(hr!==me||me.done)return;const now=performance.now()/1000;
+    if(now<me.go){$('p-lv').textContent=Math.ceil(me.go-now);$('p-sh').textContent='Get in position'}
+    else{const el=now-me.go;$('p-lv').textContent=Math.floor(el);$('h-stop').textContent='Stop';
+      $('p-sh').textContent=el<n?`of ${n} s`:'Target reached';$('p-arc').style.strokeDashoffset=276.5*(1-Math.min(1,el/n));
+      if(!me.said&&el>=n){me.said=true;say('Time');try{navigator.vibrate?.([200,100,200])}catch(e){}}}
+    requestAnimationFrame(loop)};loop();
+}
+function stopHold(){
+  if(!hr)return;const now=performance.now()/1000;
+  if(now<hr.go){hr=null;stopAudio();resetPlayer();return}
+  hr.done=true;stopAudio();const el=Math.floor(now-hr.go);
+  $('p-lv').textContent=el;$('p-sh').textContent=el>=hr.n?'seconds, target met':`seconds of ${hr.n}`;
+  $('p-info').textContent=el>=hr.n?'Nice. Rest, then go again for the next set.':'Rest, then try to match it on the next set.';
+  $('p-ctl').innerHTML=`<button class="or big" id="p-again">Next set</button>`;
 }
 /* 60-second rep test: 5 s countdown, then 60 s. Beeps on the audio clock, display on the wall clock. */
 let mt=null;
@@ -863,6 +898,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.info)return openInfo(b.dataset.info);
   if(b.dataset.timer)return openPlayer(b.dataset.timer);
   if(b.dataset.tick){tick(b.dataset.tick);return}
+  if(b.dataset.hold){hold={n:+b.dataset.hold,name:b.dataset.hname};openPlayer('hold');return}
   if(b.dataset.go)return show(b.dataset.go);
   if('rest' in b.dataset){const dd=dayDone();dd.rest=!dd.rest;save();renderToday();header();toast(dd.rest?'Rest day. Games unlocked.':'Rest day undone');return}
   if('away' in b.dataset){S.set.away=!S.set.away;save();renderToday();return}
@@ -883,18 +919,19 @@ document.addEventListener('click',e=>{
       save();draft={};show('progress');wins.length?celebrate(wins):toast('Results saved');break}
     case 'openBeep':openPlayer('beep');break;
     case 'openWatch':openPlayer('watch');break;
-    case 'p-start':{unlockAudio();const m=$('player').dataset.mode;m==='beep'?startBeep():m==='watch'?startWatch():startMinute(m);break}
+    case 'p-start':{unlockAudio();const m=$('player').dataset.mode;m==='beep'?startBeep():m==='watch'?startWatch():m==='hold'?startHold():startMinute(m);break}
+    case 'h-stop':stopHold();break;
     case 'm-rep':if(mt&&!mt.done&&performance.now()/1000>=mt.go){mt.reps++;$('m-rep').textContent=`+1 rep · ${mt.reps}`;try{navigator.vibrate?.(15)}catch(e){}}break;
     case 'm-stop':stopMinute(true);break;
     case 'm-use':$('f-'+mt.k).value=$('m-n').value;mt=null;$('player').classList.remove('on');break;
     case 'p-snd':soundTest();toast('Beep, beep, beeep. No sound? Check the volume and silent switch.');break;
     case 'p-out':finishBeep();break;
     case 'p-stop':beepRun=null;stopAudio();resetPlayer();break;
-    case 'p-again':beepRun=null;sw=null;mt=null;stopAudio();resetPlayer();break;
+    case 'p-again':beepRun=null;sw=null;mt=null;hr=null;stopAudio();resetPlayer();break;
     case 'p-use':$('f-bl').value=$('p-L').value;$('f-bs').value=$('p-S').value;$('player').classList.remove('on');break;
     case 'w-stop':stopWatch();break;
     case 'w-use':$('f-agil').value=sw.val;sw=null;$('player').classList.remove('on');break;
-    case 'p-close':beepRun=null;sw=null;mt=null;stopAudio();$('player').classList.remove('on');break;
+    case 'p-close':beepRun=null;sw=null;mt=null;hr=null;stopAudio();$('player').classList.remove('on');break;
     case 'ics':ics();break;
     case 'newkey':{const a=crypto.getRandomValues(new Uint8Array(16));S.set.pcKey=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');save();renderSettings();toast('New key made. Re-run the PC installer with it.');break}
     case 'copykey':navigator.clipboard?.writeText(S.set.pcKey).then(()=>toast('Key copied'),()=>toast('Select the key and copy it'));break;
