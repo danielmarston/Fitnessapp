@@ -495,8 +495,8 @@ const INFO={
  // weekly test events
  'test-gripDom':{c:['Arm by your side, squeeze 3 s'],q:[[0,90,40,58,42,'dynamometer'],[0,90,20,55,33,'elbow slightly bent']],a:'dyn',props:['floor','dyn'],s:['Stand tall with your arm by your side, elbow slightly bent.','Squeeze the dynamometer as hard as you can for 3 seconds.','Best of 2 to 3 tries per hand, with a rest between.'],tip:'If you don\'t have a dynamometer, a cheap hand dynamometer is worth buying for weekly tests.'},
  'test-situp':{c:['Lie back, feet free','Phase up, elbows to knees'],q:[[0,62,44,74,58,'arms crossed'],[1,22,44,38,51,'elbows touch knees'],[1,12,62,24,70,'feet down']],a:'lie',b:'situpUp',props:F,s:['Lie back, knees bent, feet flat on the floor and not held.','Arms crossed on your chest.','Phase up until your elbows touch your knees, feet staying down, then lower. That\'s a pass.'],tip:'If your feet lift, it doesn\'t count. Bend your knees more.'},
- 'test-feet':{c:['Shoulders down','Elbows to knees'],q:[[1,22,44,38,51,'elbows touch knees'],[1,12,62,24,70,'feet held']],a:'lie',b:'situpUp',props:F,s:['Feet held or hooked, knees bent, arms crossed.','Elbows to knees on the way up, shoulder blades to the floor on the way down.','Count clean reps to 40, or as many as you get.'],tip:'Pace yourself like a long set, not a sprint.'},
- 'test-push':{c:['Top: arms straight','Bottom: chest a fist off floor'],q:[[0,44,36,,,'body straight',[14,68,84,43]]],a:'pushTop',b:'pushBot',props:F,s:['Body straight, hands under your shoulders.','Chest to a fist from the floor, then arms straight.','Count clean reps without resting on the floor.'],tip:'Reps with sagging hips don\'t count.'},
+ 'test-feet':{c:['Shoulders down','Elbows to knees'],q:[[1,22,44,38,51,'elbows touch knees'],[1,12,62,24,70,'feet held']],a:'lie',b:'situpUp',props:F,s:['Feet held or hooked, knees bent, arms crossed.','Elbows to knees on the way up, shoulder blades to the floor on the way down.','Count clean reps in 60 seconds. Use the 60 s timer.'],tip:'Pace yourself like a long set, not a sprint.'},
+ 'test-push':{c:['Top: arms straight','Bottom: chest a fist off floor'],q:[[0,44,36,,,'body straight',[14,68,84,43]]],a:'pushTop',b:'pushBot',props:F,s:['Body straight, hands under your shoulders.','Chest to a fist from the floor, then arms straight.','Count clean reps in 60 seconds, without resting on the floor. Use the 60 s timer.'],tip:'Reps with sagging hips don\'t count.'},
  'test-agil':{top:'illinois',s:['Start lying face down, hands by your shoulders.','Run the course as drawn, weaving through the centre markers up and back.','Time from "go" to crossing the finish. Use the stopwatch.'],tip:'Course is 10 m long and 5 m wide, with 4 centre markers 3.3 m apart.'},
  'test-beep':{top:'beep',s:['Mark lines 20 m apart and start the beep test player.','Reach the far line by each beep. Triple beeps mean the next level is faster.','Stop after two missed lines in a row. Log the last level and shuttle you made.'],tip:'Do it last in the weekly test, after a short warm-up.'}
 };
@@ -604,7 +604,8 @@ function renderTest(){
   <div class="two"><div><label for="tdate">Date</label><input id="tdate" type="date" value="${draft.date||today()}"></div><div></div></div>
   <div class="two"><div><label for="f-gripDom">${infoBtn('test-gripDom','Grip, dominant')}Grip, dominant</label><input id="f-gripDom" type="number" inputmode="decimal" placeholder="target 45"></div><div><label for="f-gripNon">${infoBtn('test-gripNon','Grip, non-dominant')}Grip, non-dominant</label><input id="f-gripNon" type="number" inputmode="decimal" placeholder="target 40"></div></div>
   <label>${infoBtn('test-situp','Sit-up technique')}Sit-up technique</label><div class="seg" id="seg-situp"><button class="sec" data-v="1">Pass</button><button class="sec" data-v="0">Not yet</button><button class="sec on" data-v="">Skipped</button></div>
-  <div class="two"><div><label for="f-feet">${infoBtn('test-feet','Feet-held sit-ups')}Feet-held sit-ups</label><input id="f-feet" type="number" inputmode="numeric" placeholder="target 40"></div><div><label for="f-push">${infoBtn('test-push','Push-ups')}Push-ups</label><input id="f-push" type="number" inputmode="numeric" placeholder="target 30"></div></div>
+  <label for="f-feet">${infoBtn('test-feet','Feet-held sit-ups')}Feet-held sit-ups in 60 s</label><div class="row"><input id="f-feet" type="number" inputmode="numeric" placeholder="target 40" style="flex:1"><button class="sec" data-timer="feet">60 s timer</button></div>
+  <label for="f-push">${infoBtn('test-push','Push-ups')}Push-ups in 60 s</label><div class="row"><input id="f-push" type="number" inputmode="numeric" placeholder="target 30" style="flex:1"><button class="sec" data-timer="push">60 s timer</button></div>
   <label for="f-agil">${infoBtn('test-agil','Illinois agility (seconds)')}Illinois agility (seconds)</label><div class="row"><input id="f-agil" type="number" inputmode="decimal" step="0.01" placeholder="under 19" style="flex:1"><button class="sec" id="openWatch">Stopwatch</button></div>
   <label>${infoBtn('test-beep','Beep test')}Beep test reached</label><div class="row"><div class="two" style="flex:1"><input id="f-bl" type="number" inputmode="numeric" placeholder="Level"><input id="f-bs" type="number" inputmode="numeric" placeholder="Shuttle"></div><button class="or" id="openBeep">Beep test</button></div>
   <label for="f-kg">Weigh-in (kg)</label><input id="f-kg" type="number" inputmode="decimal" step="0.1" placeholder="optional, first thing in the morning">
@@ -727,11 +728,14 @@ function buildSchedule(t0){ // times at which each shuttle ends
   SHUTTLES.forEach((n,i)=>{const L=i+1,dur=20/(speed(L)/3.6);for(let s=1;s<=n;s++){t+=dur;out.push({L,s,t,dur,last:s===n})}});return out;
 }
 function openPlayer(mode){
-  $('player').classList.add('on');$('p-title').textContent=mode==='beep'?'Beep test':'Illinois stopwatch';
+  $('player').classList.add('on');$('p-title').textContent=mode==='beep'?'Beep test':mode==='watch'?'Illinois stopwatch':mode==='push'?'Push-ups, 60 s':'Feet-held sit-ups, 60 s';
   $('player').dataset.mode=mode;resetPlayer();
 }
 function resetPlayer(){
   const m=$('player').dataset.mode;
+  if(m==='push'||m==='feet'){$('p-lv').textContent='60';$('p-sh').textContent='Ready';$('p-arc').style.strokeDashoffset=276.5;
+    $('p-info').textContent='Press Start, then get in position: 5 beeps count down, a long beep means go. Tap the big button for each clean rep, or count in your head. Beeps at 30 s and 10 s left, and a long beep at the end.';
+    $('p-ctl').innerHTML=`<button class="or big" id="p-start">Start</button><button class="sec" id="p-snd">Test sound</button>`;return}
   $('p-lv').textContent=m==='beep'?'–':'0.00';$('p-sh').textContent='Ready';$('p-arc').style.strokeDashoffset=276.5;
   $('p-info').textContent=m==='beep'?'20 m shuttle run. Lines 20 m apart, volume up, phone where you can hear it. Level 1 starts at 8 km/h.':'Press Start, then get in position: 5 beeps count down, a long beep means go. Press Stop as you cross the finish.';
   $('p-ctl').innerHTML=`<button class="or big" id="p-start">Start</button><button class="sec" id="p-snd">Test sound</button>`;
@@ -780,6 +784,36 @@ async function startWatch(){
     else{$('p-lv').textContent=(now-sw.go).toFixed(2);$('p-sh').textContent='seconds';$('w-stop').textContent='Stop'}
     requestAnimationFrame(loop)};loop();
 }
+/* 60-second rep test: 5 s countdown, then 60 s. Beeps on the audio clock, display on the wall clock. */
+let mt=null;
+async function startMinute(k){
+  ac??=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  const a0=ac.currentTime+5.1,w0=performance.now()/1000+5.1;
+  for(let i=5;i>=1;i--)tone(a0-i,660,0.15,0.5);
+  tone(a0,1046,0.5,0.7);
+  tone(a0+30,880,0.2,0.6);tone(a0+50,880,0.2,0.6);tone(a0+50.3,880,0.2,0.6);
+  for(let i=3;i>=1;i--)tone(a0+60-i,660,0.15,0.5);
+  tone(a0+60,1046,0.9,0.8);
+  const me=mt={k,go:w0,end:w0+60,reps:0,said:0,done:false};
+  $('p-ctl').innerHTML=`<button class="or big" id="m-rep" style="min-height:120px;font-size:26px">+1 rep · 0</button><button class="sec" id="m-stop">Cancel</button>`;
+  const loop=()=>{if(mt!==me||me.done)return;const now=performance.now()/1000;
+    if(now<me.go){$('p-lv').textContent=Math.ceil(me.go-now);$('p-sh').textContent='Get in position';$('m-stop').textContent='Cancel'}
+    else if(now<me.end){const left=me.end-now;$('p-lv').textContent=Math.ceil(left);$('p-sh').textContent='seconds left';$('m-stop').textContent='Stop early';$('p-arc').style.strokeDashoffset=276.5*(left/60);
+      if(me.said===0&&left<=30){me.said=1;say('30 seconds')}else if(me.said===1&&left<=10.6){me.said=2;say('10 seconds')}}
+    else{stopMinute(false);return}
+    requestAnimationFrame(loop)};loop();
+}
+function stopMinute(early){
+  if(!mt||mt.done)return;const now=performance.now()/1000;
+  if(early&&now<mt.go){mt=null;stopAudio();resetPlayer();return}
+  mt.done=true;
+  if(early)stopAudio();else{say('Stop');setTimeout(()=>{if(!mt||mt.done&&!beepRun&&!sw)stopAudio()},1500)}
+  const g=GOALS.find(x=>x.k===mt.k);
+  $('p-lv').textContent=mt.reps;$('p-sh').textContent=early?'reps (stopped early)':'reps in 60 s';$('p-arc').style.strokeDashoffset=0;
+  $('p-info').textContent=`Fix the count if you missed a tap. Target ${g.t}, stretch ${g.s}.`;
+  $('p-ctl').innerHTML=`<input id="m-n" type="number" inputmode="numeric" value="${mt.reps}" aria-label="Reps"><button class="or big" id="m-use">Use this result</button><button class="sec" id="p-again">Again</button>`;
+}
 function stopWatch(){
   const now=ac?ac.currentTime:0;
   if(!sw||now<sw.go){sw=null;stopAudio();resetPlayer();return}
@@ -804,6 +838,7 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sh
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.info)return openInfo(b.dataset.info);
+  if(b.dataset.timer)return openPlayer(b.dataset.timer);
   if(b.dataset.go)return show(b.dataset.go);
   if('rest' in b.dataset){const dd=dayDone();dd.rest=!dd.rest;save();renderToday();header();toast(dd.rest?'Rest day. Games unlocked.':'Rest day undone');return}
   if('away' in b.dataset){S.set.away=!S.set.away;save();renderToday();return}
@@ -824,15 +859,18 @@ document.addEventListener('click',e=>{
       save();draft={};show('progress');wins.length?celebrate(wins):toast('Results saved');break}
     case 'openBeep':openPlayer('beep');break;
     case 'openWatch':openPlayer('watch');break;
-    case 'p-start':unlockAudio();$('player').dataset.mode==='beep'?startBeep():startWatch();break;
+    case 'p-start':{unlockAudio();const m=$('player').dataset.mode;m==='beep'?startBeep():m==='watch'?startWatch():startMinute(m);break}
+    case 'm-rep':if(mt&&!mt.done&&performance.now()/1000>=mt.go){mt.reps++;$('m-rep').textContent=`+1 rep · ${mt.reps}`;try{navigator.vibrate?.(15)}catch(e){}}break;
+    case 'm-stop':stopMinute(true);break;
+    case 'm-use':$('f-'+mt.k).value=$('m-n').value;mt=null;$('player').classList.remove('on');break;
     case 'p-snd':soundTest();toast('Beep, beep, beeep. No sound? Check the volume and silent switch.');break;
     case 'p-out':finishBeep();break;
     case 'p-stop':beepRun=null;stopAudio();resetPlayer();break;
-    case 'p-again':beepRun=null;sw=null;stopAudio();resetPlayer();break;
+    case 'p-again':beepRun=null;sw=null;mt=null;stopAudio();resetPlayer();break;
     case 'p-use':$('f-bl').value=$('p-L').value;$('f-bs').value=$('p-S').value;$('player').classList.remove('on');break;
     case 'w-stop':stopWatch();break;
     case 'w-use':$('f-agil').value=sw.val;sw=null;$('player').classList.remove('on');break;
-    case 'p-close':beepRun=null;sw=null;stopAudio();$('player').classList.remove('on');break;
+    case 'p-close':beepRun=null;sw=null;mt=null;stopAudio();$('player').classList.remove('on');break;
     case 'ics':ics();break;
     case 'newkey':{const a=crypto.getRandomValues(new Uint8Array(16));S.set.pcKey=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');save();renderSettings();toast('New key made. Re-run the PC installer with it.');break}
     case 'copykey':navigator.clipboard?.writeText(S.set.pcKey).then(()=>toast('Key copied'),()=>toast('Select the key and copy it'));break;
