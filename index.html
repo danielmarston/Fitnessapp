@@ -415,23 +415,23 @@ function cues(list,panel,ox,start){let n=start;return (list||[]).filter(c=>c[0]=
   const x=(px!=null&&py!=null?px:tx)+ox,y=px!=null&&py!=null?py:ty;
   return (line?`<line class="guide" x1="${line[0]+ox}" y1="${line[1]}" x2="${line[2]+ox}" y2="${line[3]}"/>`:'')+
   `<circle class="cn" cx="${x}" cy="${y-9}" r="5.5"/><text class="cnt" x="${x}" y="${y-6.6}" text-anchor="middle">${n}</text><line class="lead" x1="${x}" y1="${y-3.5}" x2="${x}" y2="${y-1}"/>`}).join('')}
-const PB=['Pushups-0','Pushups-1'],SU=['Sit-Up-0','Sit-Up-1'],RN=['Jogging_Treadmill-0','Jogging_Treadmill-1'],TC=['Single-Cone_Sprint_Drill-0','Single-Cone_Sprint_Drill-1'];
+const PB=['Pushups-0','Pushups-1'],SU=['Sit-Up-0','Sit-Up-1'],RN=['Jogging_Treadmill-0'],TC=['Single-Cone_Sprint_Drill-0','Single-Cone_Sprint_Drill-1'];
 const P2=id=>[id+'-0',id+'-1'];
 const PH={
- 'Sit down to a chair and stand up':P2('Chair_Squat'),'Push-ups, hands on a bed or bench':P2('Incline_Push-Up'),
+ 'Sit down to a chair and stand up':P2('Dumbbell_Squat_To_A_Bench'),'Push-ups, hands on a bed or bench':P2('Incline_Push-Up'),
  'Band rows':P2('Bent_Over_Two-Dumbbell_Row'),'Dumbbell or band overhead press':P2('Shoulder_Press_-_With_Bands'),
- 'Plank':['Plank-0'],'Run and walk, 20 minutes':RN,'Hard intervals':RN,'Easy long run':RN,
+ 'Plank':['Plank-1'],'Run and walk, 20 minutes':RN,'Hard intervals':RN,'Easy long run':RN,
  'Push-up sets':PB,'Slow negatives':PB,'Push-up ladder':PB,'Pyramid down':PB,'test-push':PB,'Plank shoulder taps':['Pushups-0'],
- 'Close-grip incline push-ups':P2('Incline_Push-Up_Close-Grip'),
+ 'Close-grip incline push-ups':P2('Push-Ups_-_Close_Triceps_Position'),
  'Feet-held sit-up sets':SU,'30-second bursts':SU,'test-feet':SU,'test-situp':SU,'Slow sit-up lowers':['Sit-Up-1','Sit-Up-0'],
  'Wedge sit-ups':P2('3_4_Sit-Up'),'Feet-down crunch to 45°':P2('3_4_Sit-Up'),'Dead bug':P2('Dead_Bug'),
  'Lying leg raises':P2('Flat_Bench_Lying_Leg_Raise'),'Hanging knee raises':P2('Hanging_Leg_Raise'),
  'Hamstring and hip flexor stretch':['Seated_Floor_Hamstring_Stretch-0','Kneeling_Hip_Flexor-0'],'Dead hang':['Pullups-0'],
- 'Farmer carry':P2('Farmers_Walk'),'Ball or gripper squeezes':P2('Standing_Olympic_Plate_Hand_Squeeze'),
- 'Wrist curls':P2('Seated_Dumbbell_Palms-Up_Wrist_Curl'),'Stair or hill repeats':P2('Power_Stairs'),
+ 'Farmer carry':P2('Farmers_Walk'),
+ 'Wrist curls':P2('Seated_Dumbbell_Palms-Up_Wrist_Curl'),'Stair or hill repeats':P2('Step-up_with_Knee_Raise'),
  'Turn practice':TC,'Stop and go':TC,'Skater hops':P2('Lateral_Bound'),
 };
-const PHNOTE={'Feet-held sit-up sets':'The photo shows hands behind the head. For the test, cross your arms on your chest.','30-second bursts':'Cross your arms on your chest, not behind your head as in the photo.','test-feet':'Arms crossed on your chest, not behind your head as in the photo.','Band rows':'Photos show dumbbells; a band works the same way.','Wedge sit-ups':'Photos show a partial sit-up; add a wedge under your back.','Feet-down crunch to 45°':'Keep your arms crossed and feet free, unlike the photo.','Stair or hill repeats':'Same drive on stairs or a hill.','Ball or gripper squeezes':'Same squeeze with a ball or gripper.','Turn practice':'Plant, turn, and go back the way you came.','Hanging knee raises':'Knees to hip height is enough to start.','test-situp':'Test form: arms crossed, feet on the ground, not held.','Slow sit-up lowers':'Arms crossed, feet flat; take 4 s to go down.'};
+const PHNOTE={'Sit down to a chair and stand up':'No weights needed: arms out in front, any chair.','Close-grip incline push-ups':'Same hand position, but with your hands up on a bench or bed.','Run and walk, 20 minutes':'Outside or on a treadmill.','Hard intervals':'Outside or on a treadmill.','Easy long run':'Outside or on a treadmill.','Feet-held sit-up sets':'The photo shows hands behind the head. For the test, cross your arms on your chest.','30-second bursts':'Cross your arms on your chest, not behind your head as in the photo.','test-feet':'Arms crossed on your chest, not behind your head as in the photo.','Band rows':'Photos show dumbbells; a band works the same way.','Wedge sit-ups':'Photos show a partial sit-up; add a wedge under your back.','Feet-down crunch to 45°':'Keep your arms crossed and feet free, unlike the photo.','Stair or hill repeats':'Same knee drive, but running up stairs or a hill.','Turn practice':'Plant, turn, and go back the way you came.','Hanging knee raises':'Knees to hip height is enough to start.','test-situp':'Test form: arms crossed, feet on the ground, not held.','Slow sit-up lowers':'Arms crossed, feet flat; take 4 s to go down.'};
 function photos(key,d){
   const ph=PH[key];if(!ph)return'';
   const lab=d.c||[];
