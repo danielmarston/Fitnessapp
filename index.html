@@ -73,6 +73,9 @@ nav button.on{color:var(--a)}
 @keyframes inR{from{transform:translateX(40px);opacity:.4}}@keyframes inL{from{transform:translateX(-40px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.view.inR,.view.inL{animation:none}}
 .drill{padding:12px 0;border-top:1px solid var(--line)}
+button.tick{flex:none;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:none;border:2px solid #4a4e55;color:transparent;font-size:18px;line-height:1;display:grid;place-items:center;margin-left:auto}
+button.tick[aria-pressed=true]{background:var(--a);border-color:var(--a);color:var(--at,#111)}
+.dt{display:flex;gap:10px;align-items:flex-start}.dt>div{flex:1}.drill.done h3,.list li.done .n{opacity:.55;text-decoration:line-through}
 .drill:first-of-type{border-top:0}
 .why{font-size:14px;color:var(--mute);margin-top:2px}
 svg.spark{width:100%;height:46px;display:block;margin-top:6px}
@@ -532,6 +535,7 @@ function header(){
 }
 
 /* ---------- Today ---------- */
+const tickBtn=(id,on,label)=>`<button class="tick" data-tick="${esc(id)}" aria-pressed="${!!on}" aria-label="${on?'Done: ':'Mark done: '}${esc(label)}">✓</button>`;
 function renderToday(){
   const t=today(),dd=dayDone(t),p=plan();
   const rounds=t>='2027-02-01'?3:2;
@@ -551,12 +555,12 @@ function renderToday(){
   }else{
   if(afterTest&&restLeft)h+=`<div class="card"><div class="row"><h3>Test was yesterday</h3><button class="or" data-rest>Rest today</button></div><p class="mute">A day off after the weekly test helps you recover. ${restLeft} rest day${restLeft===1?'':'s'} left this week.</p></div>`;
   if(due)h+=`<div class="card feature"><div class="row"><h2>Weekly test${isPref?' today':' this week'}</h2><span class="tag" style="background:var(--navy);color:var(--a)">${isPref?DOW[pref]:'Any day'}</span></div><p class="mute">All seven events plus a weigh-in, beep test last. Skip any you can't do this week and log the rest.</p><button class="or" data-go="test">Start weekly test</button></div>`;
-  h+=`<div class="card"><div class="row"><h2>Tonight's ${rounds*5} minutes</h2>${dd.base?'<span class="tag met">Done</span>':''}</div><p class="mute">Before you brush your teeth. ${rounds} rounds, steady pace. On a wrecked night, one round still counts.</p><ul class="list">${BASE.map(b=>`<li><span class="n">${infoBtn(b[0])}${b[0]}</span><b>${b[1]}</b>&nbsp;<span class="mute">${b[2]}</span></li>`).join('')}</ul>
+  h+=`<div class="card"><div class="row"><h2>Tonight's ${rounds*5} minutes</h2>${dd.base?'<span class="tag met">Done</span>':''}</div><p class="mute">Before you brush your teeth. ${rounds} rounds, steady pace. On a wrecked night, one round still counts.</p><ul class="list">${BASE.map(b=>{const on=(dd.rounds||0)>=rounds||dd.ticks?.['b:'+b[0]];return `<li class="${on?'done':''}"><span class="n">${infoBtn(b[0])}${b[0]}</span><b>${b[1]}</b>&nbsp;<span class="mute">${b[2]}</span>${tickBtn('b:'+b[0],on,b[0])}</li>`}).join('')}</ul>${(dd.rounds||0)<rounds?`<p class="mute" style="margin:6px 0 0">Tick each one as you go. Finishing the list completes round ${(dd.rounds||0)+1} of ${rounds}.</p>`:''}
   <div class="row" style="margin-top:10px">${Array.from({length:rounds},(_,i)=>`<button class="sec" data-round="${i+1}" aria-pressed="${(dd.rounds||0)>i}">${(dd.rounds||0)>i?'✓ ':''}Round ${i+1}</button>`).join('')}</div></div>`;
-  if(p.focus.length)h+=`<div class="card"><div class="row"><h2>Catch-up focus</h2>${dd.focus?'<span class="tag met">Done</span>':''}</div><p class="mute">Picked from your latest weekly test: the events furthest behind the pace you need for ${nice(S.set.testDate)}. Do after the rounds above.</p><button class="${S.set.away?'or':'sec'}" data-away style="margin-bottom:6px">${S.set.away?'Travel mode on: no-equipment options':'Travelling? Show no-equipment options'}</button>${p.focus.map(f=>`<div class="drill"><h3>${infoBtn(f.key,f.t)}${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div></div>`).join('')}<button class="${dd.focus?'sec':''}" data-mark="focus" style="margin-top:8px">${dd.focus?'Undo':'Mark focus done'}</button></div>`;
+  if(p.focus.length)h+=`<div class="card"><div class="row"><h2>Catch-up focus</h2>${dd.focus?'<span class="tag met">Done</span>':''}</div><p class="mute">Picked from your latest weekly test: the events furthest behind the pace you need for ${nice(S.set.testDate)}. Do after the rounds above.</p><button class="${S.set.away?'or':'sec'}" data-away style="margin-bottom:6px">${S.set.away?'Travel mode on: no-equipment options':'Travelling? Show no-equipment options'}</button>${p.focus.map(f=>{const on=dd.focus||dd.ticks?.['f:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div></div>${tickBtn('f:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.focus?'sec':''}" data-mark="focus" style="margin-top:8px">${dd.focus?'Undo':'Mark focus done'}</button></div>`;
   if(runOn||p.run.length){
     h+=`<div class="card"><div class="row"><h2>Run session</h2><span class="tag ${runOn&&sess>=runTarget?'met':'on'}">${runOn?`${sess} of ${runTarget} this week`:'From '+nice(S.set.runFrom)}</span></div>`;
-    if(runOn){h+=`<p class="mute">When a chance comes up, in daylight. Not on the same day as the weekly test.</p><div class="drill"><h3>${infoBtn('Run and walk, 20 minutes')}Run and walk, 20 minutes</h3><div>Run 1 minute, walk 2 minutes, repeat. Lengthen the runs as it gets easier. Sharp ankle pain or swelling means walk this week.</div></div>${p.run.map(f=>`<div class="drill"><h3>${infoBtn(f.key,f.t)}Then: ${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div></div>`).join('')}<button class="${dd.session?'sec':''}" data-mark="session" style="margin-top:8px">${dd.session?'Undo':'Mark session done'}</button>`}
+    if(runOn){h+=`<p class="mute">When a chance comes up, in daylight. Not on the same day as the weekly test.</p>${(()=>{const on=dd.session||dd.ticks?.['r:base'];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn('Run and walk, 20 minutes')}Run and walk, 20 minutes</h3><div>Run 1 minute, walk 2 minutes, repeat. Lengthen the runs as it gets easier. Sharp ankle pain or swelling means walk this week.</div></div>${tickBtn('r:base',on,'Run and walk')}</div>`})()}${p.run.map(f=>{const on=dd.session||dd.ticks?.['r:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}Then: ${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div></div>${tickBtn('r:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.session?'sec':''}" data-mark="session" style="margin-top:8px">${dd.session?'Undo':'Mark session done'}</button>`}
     else h+=`<p class="mute">Until then, walk: take the stairs, walk the terminal instead of sitting in the lounge. Runs start ${nice(S.set.runFrom)}.</p>`;
     h+='</div>';
   }
@@ -685,6 +689,25 @@ async function unlockCode(d=today()){
   const k=await crypto.subtle.importKey('raw',hexBytes(S.set.pcKey),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const s=new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(d)));
   return String((s[0]*16777216+s[1]*65536+s[2]*256+s[3])%1000000).padStart(6,'0');
+}
+function tick(id){
+  const dd=dayDone(),p=plan(),rounds=today()>='2027-02-01'?3:2,tk=dd.ticks??={};
+  const kind=id[0];
+  if(kind==='b'){
+    if((dd.rounds||0)>=rounds){dd.rounds=rounds-1;BASE.forEach(b=>tk['b:'+b[0]]=b[0]!==id.slice(2))}
+    else tk[id]=!tk[id];
+    if(BASE.every(b=>tk['b:'+b[0]])){dd.rounds=(dd.rounds||0)+1;dd.base=true;BASE.forEach(b=>delete tk['b:'+b[0]]);toast(dd.rounds>=rounds?'All rounds done':`Round ${dd.rounds} done. Round ${dd.rounds+1} next.`)}
+  }else if(kind==='f'){
+    if(dd.focus){dd.focus=false;p.focus.forEach(f=>tk['f:'+f.t]=true)}
+    tk[id]=!tk[id];
+    if(p.focus.every(f=>tk['f:'+f.t])){dd.focus=true;toast('Catch-up focus done')}
+  }else{
+    const ids=['r:base',...p.run.map(f=>'r:'+f.t)];
+    if(dd.session){dd.session=false;ids.forEach(i=>tk[i]=true)}
+    tk[id]=!tk[id];
+    if(ids.every(i=>tk[i])){dd.session=true;toast('Run session done')}
+  }
+  save();const y=scrollY;renderToday();header();scrollTo(0,y);
 }
 function workoutDone(){
   const t=today(),dd=dayDone(t);
@@ -839,6 +862,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.info)return openInfo(b.dataset.info);
   if(b.dataset.timer)return openPlayer(b.dataset.timer);
+  if(b.dataset.tick){tick(b.dataset.tick);return}
   if(b.dataset.go)return show(b.dataset.go);
   if('rest' in b.dataset){const dd=dayDone();dd.rest=!dd.rest;save();renderToday();header();toast(dd.rest?'Rest day. Games unlocked.':'Rest day undone');return}
   if('away' in b.dataset){S.set.away=!S.set.away;save();renderToday();return}
