@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Test prep</title>
+<meta name="claude:search" content="A phone fitness app for preparing for a physical test: today's adaptive workout, a weekly test check-in, a built-in beep test with audio, an agility stopwatch and progress bars toward each target. Black stopwatch-style design with a different green on each screen, bottom tab bar like a native app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Test prep">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111214;--card:#1a1c20;--ink:#f2f2f2;--mute:#9aa0a8;--line:#2a2c30;--navy:#0b0b0c;--amber:#ffb020}
+/* each screen has its own green */
+body{--a:#d4ff3a;--at:#111;--sky:var(--a);--skyd:var(--a);--or:var(--a);--ok:var(--a);--ord:var(--amber)}
+body[data-v=progress]{--a:#9be15d}
+body[data-v=test]{--a:#22c55e;--at:#06140b}
+body[data-v=settings]{--a:#1f9d55;--at:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;transition:none}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,system-ui,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.3px;line-height:1.05;margin:0}
+.big{font-family:'JetBrains Mono',ui-monospace,monospace;line-height:1.05;margin:0}
+h1{font-size:38px}h2{font-size:24px}h3{font-size:19px}
+header{background:var(--navy);color:var(--ink);padding:calc(env(safe-area-inset-top) + 18px) 18px 20px;border-bottom:1px solid var(--line)}
+header .sub{color:var(--mute);font-size:15px}
+header .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:#1d1f23;color:var(--a);border-radius:6px;padding:6px 10px;font:500 13px 'JetBrains Mono',ui-monospace,monospace}
+.chip.hot{background:var(--a);color:var(--at)}
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card.feature{background:var(--a);border-color:var(--a);color:var(--at)}
+.card.feature .mute{color:var(--at);opacity:.78}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button,.btn{font:600 15px 'JetBrains Mono',ui-monospace,monospace;border:0;border-radius:8px;padding:12px 16px;min-height:44px;background:var(--navy);color:var(--a);cursor:pointer}
+button.sec{background:#2a2c30;color:var(--ink)}
+button.or{background:var(--navy);color:var(--a)}
+.card:not(.feature) button.or{background:var(--a);color:var(--at)}
+button.ghost{background:transparent;color:var(--a);padding:8px 6px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button:disabled{opacity:.45}
+.list{list-style:none;padding:0;margin:10px 0 0}
+.list li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li b{font-family:'JetBrains Mono',ui-monospace,monospace}
+.list .n{flex:1}
+.bar{height:6px;border-radius:2px;background:#2a2c30;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.bar i.met{background:var(--a)}.bar i.behind{background:var(--amber)}
+.tag{font:600 12px 'JetBrains Mono',ui-monospace,monospace;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.tag.met{background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--a)}
+.tag.behind{background:#3a2a0c;color:var(--amber)}
+.tag.on{background:#2a2c30;color:var(--ink)}
+.tag.none{background:#2a2c30;color:var(--mute)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{font:16px Barlow,system-ui,sans-serif;width:100%;min-height:44px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#0e0f11;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:8px}.seg button{flex:1}
+.seg button.on{background:var(--a);color:var(--at)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--navy);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;color:#777;border-radius:0;padding:10px 4px 12px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--a)}
+.view{display:none}.view.on{display:block}
+.drill{padding:12px 0;border-top:1px solid var(--line)}
+.drill:first-of-type{border-top:0}
+.why{font-size:14px;color:var(--mute);margin-top:2px}
+svg.spark{width:100%;height:46px;display:block;margin-top:6px}
+.player{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:20;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.player.on{display:flex}
+.player .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.player .ring{width:min(70vw,300px);height:min(70vw,300px)}
+.player .ring text{font-family:'JetBrains Mono',ui-monospace,monospace}
+#p-arc{stroke:var(--a)}#p-track{stroke:#2a2c30}
+.player .info{color:var(--mute);font-size:15px}
+.player .ctl{display:grid;gap:10px}
+.player button.big{font-size:20px;min-height:64px}
+.player button.or{background:var(--a);color:var(--at)}
+.player button.sec{background:#2a2c30;color:var(--ink)}
+.cele{position:fixed;inset:0;z-index:40;background:#000c;display:grid;place-items:center;padding:20px}
+.cele canvas{position:absolute;inset:0;pointer-events:none}
+.cele-card{position:relative;background:var(--card);color:var(--ink);border:1px solid var(--a);border-radius:14px;padding:20px;width:min(420px,100%)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--a);color:var(--at);padding:10px 16px;border-radius:8px;font:600 14px 'JetBrains Mono',ui-monospace,monospace;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+textarea{width:100%;min-height:120px;font:14px 'JetBrains Mono',ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:#0e0f11;color:var(--ink);padding:10px}
+code{font-family:'JetBrains Mono',ui-monospace,monospace}
+button.info{display:inline-grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;background:#2a2c30;color:var(--a);font:700 13px 'JetBrains Mono',ui-monospace,monospace;vertical-align:middle;margin-right:8px;position:relative;text-transform:none}
+button.info::after{content:'';position:absolute;inset:-10px}
+.sheet{position:fixed;inset:0;z-index:45;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+.sheet-card{background:var(--card);border-top:2px solid var(--a);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:min(640px,100%);max-height:90vh;overflow:auto}
+.sheet-card ol{padding-left:22px;margin:12px 0}.sheet-card li{margin:6px 0}
+svg.dia{width:100%;display:block;margin:14px 0 4px;background:#111214;border-radius:10px;padding:6px}
+.dia .fig line{stroke-linecap:round}.dia .near{stroke:#e9ecef;stroke-width:6.5}.dia .far{stroke:#5f646c;stroke-width:6}.dia circle.near{fill:#e9ecef;stroke:none;r:3.6}.dia circle.far{fill:#5f646c;stroke:none;r:3.4}
+.dia .torso{stroke:#e9ecef;stroke-width:11}.dia .head{fill:#e9ecef;stroke:#111214;stroke-width:1.5}.dia .eye{fill:#111214}
+.dia .ghost{opacity:.22}.dia .mov{stroke:var(--a);stroke-width:2.2;fill:none}
+.dia .sep{stroke:#2a2c30;stroke-width:1}.dia .guide{stroke:var(--a);stroke-width:1.2;stroke-dasharray:3 3;opacity:.8}.dia .lead{stroke:var(--a);stroke-width:1;opacity:.8}
+.dia .cn{fill:var(--a)}.dia .cnt{fill:#111;font:700 7px 'JetBrains Mono',ui-monospace,monospace}
+.cuekey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:4px 0 8px}.cuekey i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--a);color:#111;font:700 12px 'JetBrains Mono',ui-monospace,monospace;font-style:normal;margin-right:6px}
+.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;font-size:14px;color:var(--mute);margin-bottom:6px}.caps b{color:var(--a)}
+.dia .pr{stroke:var(--mute);stroke-width:2.5;fill:none;stroke-linecap:round}
+.dia .acc{stroke:var(--a);fill:var(--a);stroke-width:2.5}.dia .ln,.dia .dash{fill:none}.dia .dash{stroke-dasharray:4 4}
+.dia .path{stroke:var(--a);fill:none;stroke-width:2;stroke-dasharray:5 4}
+.dia text{fill:var(--mute);font:10px 'JetBrains Mono',ui-monospace,monospace}.dia text.sm{font-size:8.5px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="sub" id="hdate"></div>
+  <h1 id="htitle">Test prep</h1>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+<section class="view on" id="v-today"></section>
+<section class="view" id="v-progress"></section>
+<section class="view" id="v-test"></section>
+<section class="view" id="v-settings"></section>
+</main>
+
+<nav id="nav">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Today</button>
+  <button data-v="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+  <button data-v="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Test</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<div class="player" id="player">
+  <div class="row"><h2 id="p-title">Beep test</h2><button class="sec" id="p-close">Close</button></div>
+  <div class="mid">
+    <svg class="ring" viewBox="0 0 100 100"><circle id="p-track" cx="50" cy="50" r="44" fill="none" stroke-width="8"/><circle id="p-arc" cx="50" cy="50" r="44" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5" transform="rotate(-90 50 50)"/>
+      <text id="p-lv" x="50" y="52" text-anchor="middle" fill="currentColor" font-weight="700" font-size="34">–</text>
+      <text id="p-sh" x="50" y="70" text-anchor="middle" fill="#9aa0a8" font-size="9">Ready</text></svg>
+    <div class="info" id="p-info">Set up two lines 20 m apart. Audio on, volume up.</div>
+  </div>
+  <div class="ctl" id="p-ctl"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ---------- data ---------- */
+// t = the minimum to pass; s = the 120% stretch goal that the workouts plan toward.
+// Beep stretch is 120% of the shuttles (7.01 = 52 shuttles, 120% = 63 = 8.02). Agility stretch is 17 s (Daniel's pick; 120% of speed would be 15.8 s).
+// Sit-up technique stretch: a pass on 3 weekly tests in a row.
+const GOALS=[
+ {k:'gripDom',n:'Grip strength, dominant',t:45,s:54,type:'hi',u:'',kind:'str'},
+ {k:'gripNon',n:'Grip strength, non-dominant',t:40,s:48,type:'hi',u:'',kind:'str'},
+ {k:'situp',n:'Sit-up technique',t:1,s:3,type:'pass',kind:'str',d:'Unassisted to phased sit-ups: arms crossed, elbows touching knees, feet on ground'},
+ {k:'feet',n:'Feet-held sit-ups',t:40,s:48,type:'hi',u:'',kind:'str'},
+ {k:'push',n:'Push-ups',t:30,s:36,type:'hi',u:'',kind:'str'},
+ {k:'beep',n:'Beep test',t:7.01,s:8.02,type:'beep',kind:'run'},
+ {k:'agil',n:'Illinois agility',t:19,s:17,type:'lo',u:' s',kind:'run'}];
+// 20 m shuttle run: shuttles per level, speed km/h (L1 8.0, L2 9.0, then +0.5 a level)
+const SHUTTLES=[7,8,8,9,9,10,10,11,11,11,12,12,13,13,13,14,14,15,15,16,16];
+const speed=l=>l===1?8:8.5+0.5*l;
+const BASE=[['Sit down to a chair and stand up',10,'times'],['Push-ups, hands on a bed or bench',8,'times'],['Band rows',12,'times'],['Dumbbell or band overhead press',10,'times'],['Plank','20–30','seconds']];
+const KEY='testprep-v1';
+const DEF={tests:[],done:{},weights:[],set:{testDate:'2027-04-01',testDay:6,away:false,restDays:2,runFrom:'2027-01-04',notifyDay:''}};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
+S.set={...DEF.set,...S.set};S.tests??=[];S.done??={};S.weights??=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncSW()};
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>ymd(new Date());
+const monday=s=>{const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)};
+const days=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const nice=s=>parse(s).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- goal maths ---------- */
+const beepScore=(l,s)=>l+s/100;
+const fmt=(g,v)=>{if(v==null)return '–';if(g.type==='pass')return v?'Pass':'Not yet';if(g.type==='beep'){const x=Math.round(v*100);return `${Math.floor(x/100)}.${pad(x%100)}`}return (Math.round(v*10)/10)+(g.u||'')};
+// numbers used for maths: beep scores become total shuttles so 6.10 -> 7.01 is a steady step
+const N=(g,v)=>{if(v==null)return v;if(g.type!=='beep')return v;const x=Math.round(v*100),L=Math.floor(x/100),sh=x%100;return SHUTTLES.slice(0,Math.max(0,L-1)).reduce((a,b)=>a+b,0)+sh};
+const fromN=(g,n)=>{if(g.type!=='beep')return n;let L=1,r=Math.round(n);while(L<=SHUTTLES.length&&r>SHUTTLES[L-1]){r-=SHUTTLES[L-1];L++}return L+r/100};
+const isMet=(g,v,goal=g.t)=>v!=null&&(g.type==='lo'?(goal===g.t?v<goal:v<=goal):N(g,v)>=N(g,goal));
+const better=(g,a,b)=>g.type==='lo'?a<b:N(g,a)>N(g,b);
+const ratio=(g,v,goal)=>v==null?0:g.type==='lo'?Math.min(1,goal/v):Math.min(1,N(g,v)/N(g,goal));
+function hist(g){return S.tests.filter(t=>t.r[g.k]!=null).sort((a,b)=>a.date<b.date?-1:1).map(t=>({date:t.date,v:t.r[g.k]}))}
+const passRun=h=>{let n=0;for(let i=h.length-1;i>=0&&h[i].v===1;i--)n++;return n};
+// straight-line trend through every result: when does it reach the goal?
+function project(g,h,goal){
+  if(g.type==='pass'||h.length<2)return null;
+  const x=h.map(p=>days(h[0].date,p.date)),y=h.map(p=>N(g,p.v)),n=h.length;
+  const mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;
+  let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2}
+  if(!sxx)return null;
+  const m=sxy/sxx,b=my-m*mx;
+  if(g.type==='lo'?m>=0:m<=0)return{flat:true};
+  const dx=Math.ceil(((g.type==='lo'&&goal===g.t?goal-0.01:N(g,goal))-b)/m);
+  const d=parse(h[0].date);d.setDate(d.getDate()+Math.max(0,dx));
+  const date=ymd(d);
+  return{date,ahead:date<=S.set.testDate,weeks:Math.round(Math.abs(days(date,S.set.testDate))/7)};
+}
+function stat(g){
+  const h=hist(g);if(!h.length)return{h,best:null,last:null,pct:0,spct:0,state:'none',minMet:false,strMet:false};
+  let best=h[0].v;for(const p of h)if(better(g,p.v,best))best=p.v;
+  const last=h[h.length-1].v;
+  let minMet,strMet,pct,spct;
+  if(g.type==='pass'){const run=passRun(h);minMet=best===1;strMet=run>=g.s;pct=minMet?1:0;spct=Math.min(1,run/g.s)}
+  else{minMet=isMet(g,best);strMet=isMet(g,best,g.s);pct=ratio(g,best,g.t);spct=ratio(g,best,g.s)}
+  const goal=minMet?g.s:g.t;
+  if(strMet)return{h,best,last,pct,spct,goal,minMet,strMet,state:'stretch',need:-1};
+  // pace: straight line from first result to the STRETCH goal on test day, so the workouts aim for 120%
+  const base=h[0],total=Math.max(7,days(base.date,S.set.testDate)),el=Math.min(total,Math.max(0,days(base.date,today())));
+  const expFrac=el/total;
+  let actFrac,expected=null;
+  if(g.type==='pass')actFrac=spct;
+  else{const b0=N(g,base.v),tg=N(g,g.s),l0=N(g,last);const span=g.type==='lo'?b0-tg:tg-b0;const gain=g.type==='lo'?b0-l0:l0-b0;actFrac=span>0?Math.max(0,gain/span):1;
+    expected=fromN(g,g.type==='lo'?b0-(b0-tg)*expFrac:b0+(tg-b0)*expFrac)}
+  const behind=expFrac-actFrac;
+  const need=behind+(1-spct)*0.6;
+  return{h,best,last,pct,spct,goal,minMet,strMet,expected,behind,need,proj:project(g,h,goal),state:behind>0.05?'behind':'on'};
+}
+const goalText=(g,v)=>g.type==='lo'?(v===g.t?'under '+v+' s':v+' s or faster'):g.type==='pass'?(v===g.t?'Pass':v+' passes in a row'):fmt(g,v);
+const STATE={stretch:['met','Stretch met'],behind:['behind','Behind pace'],on:['on','On pace'],none:['none','No result yet']};
+
+/* ---------- adaptive drills ---------- */
+// Exercise library: several options per event, picked by how far behind you are (lvl 1-3) and rotated day to day.
+// eq: none = anywhere incl. hotel room, bar = something to hang from, gear = weights/bags/gym, space = 20 m+ of open ground
+const LIB={
+ push:[
+  {t:'Push-up sets',eq:'none',d:(l,m)=>`${l+1} sets of ${Math.max(3,Math.round((m||8)*(0.45+0.08*l)))}, rest 60–90 s. Chest near the floor, body straight.`},
+  {t:'Slow negatives',eq:'none',d:l=>`${l+2} sets of 5: lower for 3 seconds, push up however you can (knees down is fine).`},
+  {t:'Push-up ladder',eq:'none',d:l=>`1, 2, 3, 4, 5 reps with 10 s rest between steps. Climb the ladder ${l} time${l>1?'s':''}.`},
+  {t:'Pyramid down',eq:'none',d:(l,m)=>`One set to a clean max, then ${l+1} sets of half that number with 45 s rest. Your max today goes in a note, not the test log.`},
+  {t:'Plank shoulder taps',eq:'none',d:l=>`${l+1} × 20 taps, hips still. Builds the trunk that keeps push-ups straight late in the set.`},
+  {t:'Close-grip incline push-ups',eq:'none',d:l=>`${l+1} × 8 on a bench or bed edge, elbows tucked. Triceps finish the last reps.`}],
+ feet:[
+  {t:'Feet-held sit-up sets',eq:'none',d:(l,m)=>`${l+1} sets of ${Math.max(5,Math.round((m||12)*(0.45+0.08*l)))}, feet hooked under a bed or couch, rest 60 s.`},
+  {t:'30-second bursts',eq:'none',d:l=>`${l+1} × 30 s of clean feet-held sit-ups, 60 s rest. Count each set and try to hold the number.`},
+  {t:'Hollow hold',eq:'none',d:l=>`${l+1} × ${15+l*5} s, lower back pressed to the floor, arms and legs long.`},
+  {t:'Dead bug',eq:'none',d:l=>`${l+1} × 10 each side, slow, lower back flat.`},
+  {t:'Lying leg raises',eq:'none',d:l=>`${l+1} × 10, hands under hips. Hip flexors do half the work in a sit-up.`},
+  {t:'Hanging knee raises',eq:'bar',d:l=>`${l+1} × 8 from a bar. Also trains grip.`}],
+ situp:[
+  {t:'Slow sit-up lowers',eq:'none',d:l=>`${l+2} sets of 5: arms crossed, feet flat, take 4 seconds to roll down. Use your hands to get back up.`},
+  {t:'Wedge sit-ups',eq:'none',d:l=>`${l+1} × 6 starting with your back on a backpack or pillow pile, arms crossed, feet down. Lower the wedge each week as it gets easy.`},
+  {t:'Feet-down crunch to 45°',eq:'none',d:l=>`${l+1} × 10, arms crossed, feet flat, pause 2 s at the top. This is the hardest part of the test sit-up.`},
+  {t:'Hollow hold',eq:'none',d:l=>`${l+1} × ${15+l*5} s. Core stiffness stops the feet lifting.`},
+  {t:'Lying leg raises',eq:'none',d:l=>`${l+1} × 10, hands under hips. Strong hip flexors pull you the last bit up.`},
+  {t:'Hamstring and hip flexor stretch',eq:'none',d:()=>`2 minutes each side. Tight hamstrings lift the feet off the floor near the top.`}],
+ gripDom:[
+  {t:'Dead hang',eq:'bar',d:l=>`${l+1} × ${20+l*5} s from a bar or playground frame. Best single grip builder.`},
+  {t:'Farmer carry',eq:'gear',d:l=>`${l+1} × 40 m holding heavy bags or dumbbells. A loaded suitcase works when travelling.`},
+  {t:'Towel wring',eq:'none',d:l=>`${l+1} × 10 hard wrings each direction with a rolled towel. Works anywhere.`},
+  {t:'Ball or gripper squeezes',eq:'none',d:l=>`${l+1} × 12 each hand, hold each squeeze 3 s. A tennis ball fits in a travel bag.`},
+  {t:'Wrist curls',eq:'none',d:l=>`${l+1} × 15 each way with a full water bottle or dumbbell.`},
+  {t:'Fingertip plank',eq:'none',d:l=>`${l+1} × 15 s plank on fingertips, knees down if needed.`}],
+ beep:[
+  {t:'Shuttle intervals',eq:'space',d:(l,m)=>`${2+l*2} × 20 m shuttles at a steady jog, then ${l} × 1 minute of continuous shuttles at level ${Math.max(4,Math.floor(m||5))} pace from the beep test player.`},
+  {t:'Hard intervals',eq:'none',d:l=>`${3+l} × 2 minutes at a hard run, 1 minute walk between. Treadmill or outside.`},
+  {t:'Easy long run',eq:'none',d:l=>`${20+l*5} minutes at a pace you can talk at. Builds the base the later levels need.`},
+  {t:'Turn practice',eq:'space',d:l=>`${6+l*2} × 20 m: plant a foot on the line, stay low, push off. Good turns save seconds every level.`},
+  {t:'Stair or hill repeats',eq:'none',d:l=>`${4+l*2} × 30 s hard up stairs or a hill, walk down. Hotel stairwells count.`}],
+ agil:[
+  {t:'Illinois runs',eq:'space',d:l=>`${2+l} runs of the course with full rest. Time them with the stopwatch on the Test tab.`},
+  {t:'5-10-5 shuttle',eq:'space',d:l=>`${4+l} reps: 5 m one way, 10 m back, 5 m to finish. Touch each line.`},
+  {t:'Cone weave',eq:'space',d:l=>`${4+l} × weave through 4 markers 3 m apart and back. Water bottles make fine cones.`},
+  {t:'Lateral shuffles',eq:'none',d:l=>`${l+2} × 10 m each way, low and quick.`},
+  {t:'Stop and go',eq:'none',d:l=>`${4+l*2} × sprint 10 m, stop in two steps, turn and go. Deceleration is half of agility.`},
+  {t:'Skater hops',eq:'none',d:l=>`${l+1} × 10 each side, stick each landing.`}]};
+LIB.gripNon=LIB.gripDom;
+function drill(g,st,slot=0){
+  const lvl=st.need>0.45?3:st.need>0.25?2:1;
+  const why=st.state==='none'?'No result yet, so a starter dose.':st.expected!=null&&st.state==='behind'?`Best ${fmt(g,st.best)}. On pace for the ${goalText(g,g.s)} stretch you'd be near ${fmt(g,st.expected)} by now.`:st.state==='behind'?(st.minMet?'Passed, now making it reliable.':'Not passed yet, so it gets practice.'):`Best ${fmt(g,st.best)}. Aiming for the stretch of ${goalText(g,g.s)}.`;
+  let opts=LIB[g.k];if(S.set.away)opts=opts.filter(x=>x.eq==='none');
+  const day=Math.abs(days('2026-01-05',today()));
+  const x=opts[(day+slot*3+(g.k==='gripNon'?1:0))%opts.length];
+  return{t:x.t+(g.k==='gripNon'?' (extra on non-dominant hand)':''),key:x.t,d:x.d(lvl,st.last),why};
+}
+function plan(){
+  const t=today(),st=GOALS.map(g=>({g,s:stat(g)}));
+  const open=st.filter(x=>x.s.state!=='stretch');
+  const rank=a=>a.sort((x,y)=>(y.s.state==='none'?0.3:y.s.need)-(x.s.state==='none'?0.3:x.s.need));
+  const str=rank(open.filter(x=>x.g.kind==='str'));
+  const run=rank(open.filter(x=>x.g.kind==='run'));
+  // rotate strength focus by day so the same muscles aren't hit every night
+  // Muscle groups get at least 48 hours between hard sessions (ACSM): groups take turns by training day,
+  // most-behind group first, so the same group is never loaded two training days running.
+  const GROUP={push:'push',feet:'core',situp:'core',gripDom:'grip',gripNon:'grip'};
+  const groups=[];for(const x of str){const gname=GROUP[x.g.k];if(!groups.includes(gname))groups.push(gname)}
+  const trainDays=Object.entries(S.done).filter(([d,v])=>d<t&&(v.focus||v.rounds)&&!v.rest).length; // rest days don't advance the rotation
+  const pick=[];
+  if(groups.length){const gname=groups[trainDays%Math.min(2,groups.length)];
+    const inG=str.filter(x=>GROUP[x.g.k]===gname);
+    pick.push(inG[0]);if(inG[1]&&gname!=='grip')pick.push(inG[1]);
+    if(pick.length<2){const other=groups.find(x=>x!==gname&&x!==groups[(trainDays+1)%Math.min(2,groups.length)])||null;const o=other&&str.find(x=>GROUP[x.g.k]===other);if(o)pick.push(o)}}
+  return{focus:pick.flatMap(x=>[{...drill(x.g,x.s,0),k:x.g.k},{...drill(x.g,x.s,1),k:x.g.k,why:''}]),run:run.map(x=>({...drill(x.g,x.s),k:x.g.k,need:x.s.need})),st};
+}
+
+/* ---------- how-to cards: steps + stick-figure diagrams ---------- */
+// A pose lists joints: h head, n neck, p hip, k/f knee/foot (leg 1, leg 2), e/w elbow/hand (arm 1, arm 2). Side view, facing right, floor at y=70.
+const POSE_KEYS=['h','n','p','k','f','K','F','e','w','E','W'];
+function pose(str){const o={};const parts=str.trim().split(/\s+/);for(let i=0;i<parts.length;i+=2)o[parts[i]]=parts[i+1].split(',').map(Number);o.K??=o.k;o.F??=o.f;o.E??=o.e;o.W??=o.w;return o}
+const PO={
+ stand:'h 50,14 n 50,22 p 50,44 k 50,57 f 50,70 e 50,33 w 50,44',
+ standFwd:'h 50,14 n 50,22 p 50,44 k 50,57 f 50,70 e 57,31 w 66,33',
+ pressDown:'h 50,14 n 50,22 p 50,44 k 50,57 f 50,70 e 58,28 w 56,18',
+ pressUp:'h 50,14 n 50,22 p 50,44 k 50,57 f 50,70 e 53,11 w 54,1',
+ rowStart:'h 50,14 n 50,22 p 50,44 k 50,57 f 50,70 e 58,31 w 68,32',
+ rowEnd:'h 50,14 n 50,22 p 50,44 k 50,57 f 50,70 e 40,34 w 52,32',
+ chairSit:'h 47,21 n 47,28 p 42,48 k 58,48 f 58,70 e 55,33 w 65,33',
+ pushTop:'h 84,43 n 76,47 p 48,56 k 30,62 f 14,68 e 77,57 w 78,68',
+ pushBot:'h 84,57 n 76,61 p 48,63 k 30,66 f 14,69 e 68,56 w 78,68',
+ tapTop:'h 84,43 n 76,47 p 48,56 k 30,62 f 14,68 e 77,57 w 78,68 E 80,54 W 74,48',
+ incTop:'h 78,33 n 70,38 p 42,53 k 28,61 f 14,68 e 75,44 w 80,50',
+ incBot:'h 80,43 n 72,47 p 44,57 k 29,63 f 14,68 e 68,40 w 80,50',
+ plank:'h 82,53 n 74,56 p 48,60 k 30,64 f 14,68 e 74,70 w 86,70',
+ lie:'h 86,64 n 78,66 p 50,68 k 36,52 f 24,70 e 72,59 w 79,57',
+ situpUp:'h 62,33 n 58,40 p 50,68 k 36,52 f 24,70 e 42,50 w 54,45',
+ crunch:'h 76,45 n 70,50 p 50,68 k 36,52 f 24,70 e 64,53 w 71,51',
+ hollow0:'h 86,64 n 78,66 p 50,68 k 36,68 f 20,68 e 88,69 w 98,69',
+ hollow:'h 73,57 n 66,60 p 50,66 k 36,62 f 20,58 e 80,54 w 92,50',
+ bug1:'h 82,66 n 74,68 p 50,68 k 48,52 f 38,52 K 36,66 F 22,64 e 74,56 w 74,44 E 84,66 W 94,66',
+ bug2:'h 82,66 n 74,68 p 50,68 k 36,66 f 22,64 K 48,52 F 38,52 e 84,66 w 94,66 E 74,56 W 74,44',
+ legDown:'h 82,66 n 74,68 p 50,68 k 36,68 f 20,68 e 54,69 w 48,69',
+ legUp:'h 82,66 n 74,68 p 50,68 k 48,48 f 46,28 e 54,69 w 48,69',
+ hang:'h 50,17 n 50,24 p 50,46 k 50,57 f 50,68 e 46,14 w 45,6 E 54,14 W 55,6',
+ hangKnee:'h 50,17 n 50,24 p 50,46 k 62,44 f 62,58 e 46,14 w 45,6 E 54,14 W 55,6',
+ walk1:'h 50,14 n 50,22 p 50,44 k 56,57 f 60,70 K 46,57 F 42,70 e 51,33 w 52,44',
+ walk2:'h 50,14 n 50,22 p 50,44 k 46,57 f 42,70 K 56,57 F 60,70 e 51,33 w 52,44',
+ squeeze:'h 50,14 n 50,22 p 50,44 k 50,57 f 50,70 e 56,32 w 64,30 E 50,33 W 50,44',
+ curl1:'h 47,21 n 47,28 p 42,48 k 58,48 f 58,70 e 55,45 w 67,46',
+ curl2:'h 47,21 n 47,28 p 42,48 k 58,48 f 58,70 e 55,45 w 66,38',
+ kneePlank:'h 84,43 n 76,47 p 50,58 k 32,68 f 18,62 e 77,57 w 78,68',
+ run1:'h 58,14 n 56,22 p 50,42 k 60,52 f 56,64 K 44,56 F 34,62 e 62,32 w 68,26 E 46,32 W 42,40',
+ run2:'h 58,14 n 56,22 p 50,42 k 44,56 f 34,62 K 60,52 F 56,64 e 46,32 w 42,40 E 62,32 W 68,26',
+ crouch:'h 72,34 n 66,38 p 48,46 k 60,56 f 66,70 K 40,58 F 34,70 e 70,50 w 72,62 E 52,44 W 46,50',
+ wide:'h 50,24 n 50,31 p 50,50 k 38,58 f 30,70 K 62,58 F 70,70 e 40,40 w 36,48 E 60,40 W 64,48',
+ wide2:'h 60,24 n 60,31 p 60,50 k 48,58 f 40,70 K 72,58 F 80,70 e 50,40 w 46,48 E 70,40 W 74,48',
+ skate1:'h 62,26 n 60,33 p 50,50 k 56,60 f 54,70 K 40,58 F 30,64 e 66,40 w 72,46 E 46,40 W 40,46',
+ skate2:'h 38,26 n 40,33 p 50,50 k 44,60 f 46,70 K 60,58 F 70,64 e 34,40 w 28,46 E 54,40 W 60,46',
+ sitReach0:'h 46,40 n 44,47 p 40,68 k 58,68 f 76,68 e 50,56 w 58,60',
+ sitReach:'h 66,48 n 60,52 p 40,68 k 58,68 f 76,68 e 68,60 w 76,64',
+ lunge:'h 50,20 n 50,27 p 50,48 k 66,50 f 66,70 K 40,70 F 24,70 e 50,36 w 52,46',
+ lunge2:'h 54,20 n 54,27 p 56,50 k 70,52 f 70,70 K 44,70 F 26,70 e 54,36 w 56,46',
+ dyn:'h 50,14 n 50,22 p 50,44 k 50,57 f 50,70 e 55,33 w 58,42',
+ lieFlat:'h 18,64 n 26,66 p 52,68 k 66,68 f 82,68 e 32,62 w 38,58'
+};
+for(const k in PO)PO[k]=pose(PO[k]);
+
+// near-side limbs white, far-side limbs grey, thick torso, head with an eye, feet and hands drawn
+function fig(P,ox,cls='fig'){
+  const L=(a,b,c='')=>`<line class="${c}" x1="${P[a][0]+ox}" y1="${P[a][1]}" x2="${P[b][0]+ox}" y2="${P[b][1]}"/>`;
+  const foot=(k,f,c)=>{const dx=P[f][0]-P[k][0],dy=P[f][1]-P[k][1],len=Math.hypot(dx,dy)||1;const ux=-dy/len,uy=dx/len;const fx=Math.abs(uy)>0.6?6:(ux>0?ux*6:-ux*6);return `<line class="${c}" x1="${P[f][0]+ox}" y1="${P[f][1]}" x2="${P[f][0]+ox+(Math.abs(dy)>Math.abs(dx)?6:uy>0?0:0)}" y2="${P[f][1]+(Math.abs(dy)>Math.abs(dx)?0:-5)}"/>`};
+  const hand=(w,c)=>`<circle class="${c}" cx="${P[w][0]+ox}" cy="${P[w][1]}" r="2.6"/>`;
+  const far='far',ne='near';
+  const eye=`<circle class="eye" cx="${P.h[0]+ox+2.5}" cy="${P.h[1]-1}" r="1.3"/>`;
+  return `<g class="${cls}">${L('p','K',far)}${L('K','F',far)}${foot('K','F',far)}${L('n','E',far)}${L('E','W',far)}${hand('W',far)}
+  ${L('n','p','torso')}${L('p','k',ne)}${L('k','f',ne)}${foot('k','f',ne)}${L('n','e',ne)}${L('e','w',ne)}${hand('w',ne)}
+  <circle class="head" cx="${P.h[0]+ox}" cy="${P.h[1]}" r="7"/>${eye}</g>`;
+}
+function props(list,P,ox){
+  let s='';
+  for(const pr of list||[]){
+    if(pr==='floor')s+=`<line class="pr" x1="${ox+2}" y1="71" x2="${ox+118}" y2="71"/>`;
+    if(pr==='chair')s+=`<path class="pr" d="M${ox+28} 49h18M${ox+30} 49v21M${ox+44} 49v21M${ox+30} 49v-24"/>`;
+    if(pr==='bench')s+=`<path class="pr" d="M${ox+72} 51h28M${ox+74} 51v19M${ox+98} 51v19"/>`;
+    if(pr==='bar')s+=`<line class="pr" x1="${ox+20}" y1="5" x2="${ox+80}" y2="5"/>`;
+    if(pr==='wedge')s+=`<path class="pr" d="M${ox+62} 70L${ox+94} 70L${ox+94} 58Z"/>`;
+    if(pr==='weights')s+=`<rect class="acc" x="${P.w[0]+ox-3}" y="${P.w[1]}" width="6" height="9" rx="1"/>`;
+    if(pr==='ball')s+=`<circle class="acc" cx="${P.w[0]+ox+2}" cy="${P.w[1]}" r="4"/>`;
+    if(pr==='towel')s+=`<path class="acc ln" d="M${P.w[0]+ox} ${P.w[1]}q6 -4 12 0t12 0"/>`;
+    if(pr==='band')s+=`<path class="acc dash" d="M${P.w[0]+ox} ${P.w[1]}L${ox+112} 33"/><rect class="pr" x="${ox+110}" y="20" width="6" height="50"/>`;
+    if(pr==='bandUp')s+=`<path class="acc dash" d="M${P.w[0]+ox} ${P.w[1]}L${P.f[0]+ox} 70"/>`;
+    if(pr==='line')s+=`<line class="acc dash" x1="${ox+68}" y1="40" x2="${ox+68}" y2="72"/>`;
+    if(pr==='stairs')s+=`<path class="pr" d="M${ox+20} 70h20v-8h20v-8h20v-8h20v-8h16"/>`;
+    if(pr==='dyn')s+=`<rect class="acc" x="${P.w[0]+ox-3}" y="${P.w[1]-2}" width="7" height="12" rx="2"/>`;
+    if(pr==='side')s+=`<path class="acc ln" d="M${ox+30} 16h60M${ox+84} 12l6 4-6 4M${ox+36} 12l-6 4 6 4"/>`;
+  }
+  return s;
+}
+// top-view course drawings
+const cone=(x,y)=>`<path class="acc" d="M${x-4} ${y+4}L${x} ${y-5}L${x+4} ${y+4}Z"/>`;
+const arrowDefs=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--a)"/></marker></defs>`;
+const TOP={
+ illinois:()=>`${[[30,78],[230,78],[30,12],[230,12]].map(c=>cone(...c)).join('')}${[63,113,163,213].map(x=>cone(x,45)).join('')}
+  <path class="path" marker-end="url(#ah)" d="M34 74H224L52 52L88 36L138 54L188 36L224 45L188 54L138 36L88 54L52 40L224 18H36"/>
+  <text x="40" y="92" class="sm">Start</text><text x="40" y="9" class="sm">Finish</text><text x="230" y="96" text-anchor="end" class="sm">10 m long, 5 m wide</text>`,
+ beep:()=>`<line class="acc" x1="40" y1="10" x2="40" y2="80"/><line class="acc" x1="220" y1="10" x2="220" y2="80"/><path class="path" marker-end="url(#ah)" d="M44 36H214"/><path class="path" marker-end="url(#ah)" d="M216 54H46"/><text x="130" y="28" text-anchor="middle">20 m</text><text x="130" y="76" text-anchor="middle" class="sm">foot over the line by each beep</text>`,
+ shuttle:()=>`<line class="acc" x1="40" y1="10" x2="40" y2="80"/><line class="acc" x1="130" y1="10" x2="130" y2="80"/><line class="acc" x1="220" y1="10" x2="220" y2="80"/><path class="path" marker-end="url(#ah)" d="M130 30H214"/><path class="path" marker-end="url(#ah)" d="M216 46H46"/><path class="path" marker-end="url(#ah)" d="M44 62H126"/><text x="85" y="88" text-anchor="middle" class="sm">5 m</text><text x="175" y="88" text-anchor="middle" class="sm">5 m</text><text x="130" y="8" text-anchor="middle" class="sm">start in the middle</text>`,
+ weave:()=>`${[60,110,160,210].map(x=>cone(x,45)).join('')}<path class="path" marker-end="url(#ah)" d="M24 45Q42 20 60 30Q85 70 110 60Q135 20 160 30Q185 70 210 60Q236 45 222 28"/><text x="135" y="88" text-anchor="middle" class="sm">markers 3 m apart, weave there and back</text>`
+};
+// motion arrow: the joint that moves most between the two positions
+function motion(a,b,ox){
+  let best=null,dm=6;
+  for(const j of ['w','W','f','F','h','k','K','p']){const d=Math.hypot(b[j][0]-a[j][0],b[j][1]-a[j][1]);if(d>dm){dm=d;best=j}}
+  if(!best)return '';
+  const [x1,y1]=a[best],[x2,y2]=b[best];const mx=(x1+x2)/2,my=(y1+y2)/2,nx=-(y2-y1)*0.25,ny=(x2-x1)*0.25;
+  return `<path class="mov" marker-end="url(#ah)" d="M${x1+ox} ${y1}Q${mx+nx+ox} ${my+ny} ${x2+ox} ${y2}"/>`;
+}
+function cues(list,panel,ox,start){let n=start;return (list||[]).filter(c=>c[0]===panel).map(([,tx,ty,px,py,t,line])=>{n++;
+  const x=(px!=null&&py!=null?px:tx)+ox,y=px!=null&&py!=null?py:ty;
+  return (line?`<line class="guide" x1="${line[0]+ox}" y1="${line[1]}" x2="${line[2]+ox}" y2="${line[3]}"/>`:'')+
+  `<circle class="cn" cx="${x}" cy="${y-9}" r="5.5"/><text class="cnt" x="${x}" y="${y-6.6}" text-anchor="middle">${n}</text><line class="lead" x1="${x}" y1="${y-3.5}" x2="${x}" y2="${y-1}"/>`}).join('')}
+function diagram(d){
+  const q0=(d.q||[]).filter(c=>c[0]===0).length;
+  const cap=(d.c?`<div class="caps">${d.c.map((t,i)=>`<span><b>${d.c.length>1?(i?'End':'Start')+':':''}</b> ${t}</span>`).join('')}</div>`:'')+
+    (d.q&&d.q.length?`<div class="cuekey">${d.q.map((c,i)=>`<span><i>${i+1}</i>${c[5]}</span>`).join('')}</div>`:'');
+  if(d.top)return `<svg class="dia" viewBox="0 0 260 98">${arrowDefs}${TOP[d.top]()}</svg>${cap}`;
+  const a=PO[d.a],b=d.b?PO[d.b]:null;
+  if(!b)return `<svg class="dia" viewBox="0 -12 120 92" style="max-width:300px">${arrowDefs}${props(d.props,a,0)}${fig(a,0)}${cues(d.q,0,0,0)}</svg>${cap}`;
+  return `<svg class="dia" viewBox="0 -12 260 92">${arrowDefs}${props(d.props,a,0)}${fig(a,0)}${cues(d.q,0,0,0)}
+   <line class="sep" x1="130" y1="-8" x2="130" y2="76"/>
+   ${props(d.props,b,140)}${fig(a,140,'fig ghost')}${fig(b,140)}${motion(a,b,140)}${cues(d.q,1,140,q0)}</svg>${cap}`;
+}
+const F=['floor'];
+const INFO={
+ 'Sit down to a chair and stand up':{c:['Sit back, arms forward','Stand tall through the heels'],q:[[0,84,6,58,48,'knees over toes'],[1,84,62,52,70,'heels down']],a:'chairSit',b:'standFwd',props:['floor','chair'],s:['Stand in front of a chair, feet hip-width apart.','Sit back slowly until you touch the seat, arms out in front for balance.','Drive through your heels to stand tall. Don\'t use your hands.'],tip:'Knees track over your toes, not inward.'},
+ 'Push-ups, hands on a bed or bench':{c:['Arms straight, body in line','Chest down to the edge'],q:[[0,44,30,,,'straight line',[14,68,84,36]],[1,58,32,72,46,'elbows ~45°']],a:'incTop',b:'incBot',props:['floor','bench'],s:['Hands on the edge of a bed or bench, a bit wider than your shoulders.','Walk your feet back until your body is one straight line.','Lower your chest to the edge, then push back up.'],tip:'The lower the surface, the harder it is. Move toward the floor as it gets easy.'},
+ 'Band rows':{c:['Arms long, band tight','Elbows back, squeeze'],q:[[1,30,22,42,34,'squeeze shoulder blades']],a:'rowStart',b:'rowEnd',props:['floor','band'],s:['Loop a band round something solid at chest height.','Stand tall, arms straight, holding the band.','Pull your elbows back past your ribs and squeeze your shoulder blades together. Return slowly.'],tip:'Keep your shoulders down, away from your ears.'},
+ 'Dumbbell or band overhead press':{c:['Hands at shoulders','Press to lockout'],q:[[1,80,4,56,2,'arms by ears'],[0,80,46,50,44,'glutes tight']],a:'pressDown',b:'pressUp',props:['floor','bandUp'],s:['Stand on the band (or hold dumbbells) with your hands at shoulder height.','Press straight up until your arms are locked out by your ears.','Lower under control to your shoulders.'],tip:'Squeeze your glutes so your lower back doesn\'t arch.'},
+ 'Plank':{c:['Forearms down, body straight'],q:[[0,46,44,,,'hips level',[14,68,82,52]],[0,90,80,76,70,'elbows under shoulders']],a:'plank',props:F,s:['Forearms on the floor, elbows under your shoulders.','Lift onto your toes so your body is a straight line.','Hold, breathing normally.'],tip:'Hips level, not sagging or piked up.'},
+ 'Run and walk, 20 minutes':{c:['Run 1 minute, easy','Walk 2 minutes'],q:[[0,92,10,62,30,'relaxed arms']],a:'run1',b:'run2',props:F,s:['Walk 3 minutes to warm up.','Run 1 minute at an easy pace, then walk 2 minutes. Repeat to 20 minutes.','Lengthen the runs as it gets easier.'],tip:'Easy means you could still talk in short sentences.'},
+ 'Push-up sets':{c:['Top: arms straight','Bottom: chest a fist off floor'],q:[[0,44,36,,,'body straight',[14,68,84,43]],[1,58,44,68,56,'elbows ~45°']],a:'pushTop',b:'pushBot',props:F,s:['Hands just wider than your shoulders, body in a straight line from head to heels.','Lower until your chest is a fist from the floor, elbows about 45° from your body.','Push the floor away until your arms are straight.'],tip:'This is the test standard. Stop the set when the form breaks.'},
+ 'Slow negatives':{c:['Start at the top','3 seconds down'],q:[[1,46,46,,,'slow']],a:'pushTop',b:'pushBot',props:F,s:['Start at the top of a push-up.','Take a full 3 seconds to lower to the floor.','Get back to the top any way you can, knees down is fine, and repeat.'],tip:'Lowering slowly builds strength faster than half reps.'},
+ 'Push-up ladder':{c:['1 rep, rest 10 s','then 2, 3, 4, 5'],q:[[0,44,36,,,'body straight',[14,68,84,43]]],a:'pushTop',b:'pushBot',props:F,s:['Do 1 push-up, rest 10 seconds.','Do 2, rest 10 seconds, then 3, then 4, then 5.','That\'s one ladder: 15 good reps.'],tip:'If you can\'t finish a rung with clean form, stop the ladder there.'},
+ 'Pyramid down':{c:['One max set','Then half sets'],q:[[0,44,36,,,'body straight',[14,68,84,43]]],a:'pushTop',b:'pushBot',props:F,s:['Do one set of push-ups to a clean max.','Rest 45 seconds, then do half that number.','Repeat the half sets for the sets shown.'],tip:'Use it once a week at most, it is hard work.'},
+ 'Plank shoulder taps':{c:['Push-up position','Tap opposite shoulder'],q:[[1,40,40,48,56,'hips still']],a:'pushTop',b:'tapTop',props:F,s:['Start at the top of a push-up, feet a bit wider.','Lift one hand and tap the opposite shoulder.','Put it down and switch. Keep your hips still the whole time.'],tip:'Widen your feet if your hips rock side to side.'},
+ 'Close-grip incline push-ups':{c:['Hands narrow on bench','Elbows brush ribs'],q:[[1,56,30,68,40,'elbows in']],a:'incTop',b:'incBot',props:['floor','bench'],s:['Hands on a bench or bed, shoulder-width or a bit narrower.','Lower your chest with elbows brushing your ribs.','Press back up, finishing with straight arms.'],tip:'Works the triceps that give out at the end of a push-up set.'},
+ 'Feet-held sit-up sets':{c:['Shoulders down','Elbows to knees'],q:[[0,62,44,74,58,'arms crossed'],[1,22,44,38,51,'elbows touch knees'],[1,12,62,24,70,'feet held']],a:'lie',b:'situpUp',props:F,s:['Lie back, knees bent, feet hooked under a bed or couch.','Cross your arms on your chest.','Curl up until your elbows touch your knees, then lower until your shoulder blades touch.'],tip:'This is how the test counts them. Breathe out on the way up.'},
+ '30-second bursts':{c:['Shoulders down','Elbows to knees'],q:[[1,22,44,38,51,'elbows touch knees']],a:'lie',b:'situpUp',props:F,s:['Set up as for feet-held sit-ups.','Do as many clean reps as you can in 30 seconds.','Rest 60 seconds and try to match the number.'],tip:'Steady rhythm beats a fast start and a fade.'},
+ 'Hollow hold':{c:['Lie flat, arms overhead','Lift and hold'],q:[[1,50,80,50,67,'lower back pressed down']],a:'hollow0',b:'hollow',props:F,s:['Lie on your back, arms overhead.','Press your lower back into the floor.','Lift your arms, shoulders and straight legs a few centimetres off the floor and hold.'],tip:'If your back lifts, bend your knees or raise your legs higher.'},
+ 'Dead bug':{c:['Opposite arm and leg out','Switch sides'],q:[[0,60,80,60,68,'back flat on floor']],a:'bug1',b:'bug2',props:F,s:['Lie on your back, arms straight up, knees bent above your hips.','Lower one arm overhead and the opposite leg toward the floor.','Return and switch sides.'],tip:'Your lower back stays glued to the floor the whole time.'},
+ 'Lying leg raises':{c:['Legs straight, heels low','Lift to vertical'],q:[[1,30,22,46,30,'legs straight'],[0,52,80,48,70,'hands under hips']],a:'legDown',b:'legUp',props:F,s:['Lie on your back, hands under your hips.','Keep your legs straight and lift them until they point at the ceiling.','Lower slowly until your heels nearly touch the floor.'],tip:'Bend your knees a little if your lower back arches.'},
+ 'Hanging knee raises':{c:['Hang, arms straight','Knees to hip height'],q:[[1,86,40,62,44,'no swinging']],a:'hang',b:'hangKnee',props:['bar'],s:['Hang from a bar with straight arms.','Bring your knees up to hip height without swinging.','Lower under control.'],tip:'Also trains your grip.'},
+ 'Slow sit-up lowers':{c:['Start sitting up','4 seconds down'],q:[[0,84,30,60,40,'arms crossed'],[0,14,62,24,70,'feet flat']],a:'situpUp',b:'lie',props:F,s:['Start sitting up, knees bent, feet flat, arms crossed.','Take 4 seconds to roll down, one vertebra at a time.','Use your hands to get back up and repeat.'],tip:'This builds the strength to come up without your feet lifting.'},
+ 'Wedge sit-ups':{c:['Back on a wedge','Sit up, feet down'],q:[[0,96,52,84,64,'backpack or pillows']],a:'lie',b:'situpUp',props:['floor','wedge'],s:['Put a backpack or pillows under your upper back so you start partway up.','Arms crossed, feet flat and free.','Sit up until your elbows touch your knees, lower back to the wedge.'],tip:'Make the wedge smaller each week until you\'re on the floor.'},
+ 'Feet-down crunch to 45°':{c:['Lie back, arms crossed','Up to 45°, hold 2 s'],q:[[1,96,34,76,46,'pause'],[1,14,62,24,70,'feet stay down']],a:'lie',b:'crunch',props:F,s:['Lie back, knees bent, feet flat and free, arms crossed.','Curl up to about halfway (45°) and pause for 2 seconds.','Lower slowly.'],tip:'This is the hardest part of the test sit-up.'},
+ 'Hamstring and hip flexor stretch':{c:['Reach for toes, 1 min','Hips forward, 1 min a side'],q:[[0,96,52,76,66,'legs straight'],[1,90,40,56,48,'push hips forward']],a:'sitReach',b:'lunge',props:F,s:['Hamstrings: sit with legs straight and reach toward your toes for 1 minute.','Hip flexors: kneel in a lunge and push your hips forward for 1 minute a side.','Breathe slowly and don\'t bounce.'],tip:'Tight hamstrings lift your feet off the floor near the top of a sit-up.'},
+ 'Dead hang':{c:['Hang with straight arms'],q:[[0,90,10,55,6,'full grip'],[0,90,40,52,30,'shoulders engaged']],a:'hang',props:['bar'],s:['Grip a bar with your hands shoulder-width apart.','Hang with straight arms and your shoulders slightly engaged.','Hold for the time shown.'],tip:'The best single grip builder. A playground frame works.'},
+ 'Farmer carry':{c:['Heavy in each hand','Short steady steps'],q:[[0,84,30,54,44,'squeeze hard'],[0,84,10,52,16,'stand tall']],a:'walk1',b:'walk2',props:['floor','weights'],s:['Hold something heavy in each hand: dumbbells, shopping bags, water jugs.','Stand tall and walk with short, steady steps.','Put them down only at the end of the distance.'],tip:'Squeeze the handles hard the whole way.'},
+ 'Towel wring':{c:['Wring hard each way'],q:[[0,90,16,74,30,'rolled towel']],a:'squeeze',props:['floor','towel'],s:['Roll a towel up tight and hold it out in front of you.','Wring it as hard as you can, like wringing out water.','Reverse the direction. That\'s one rep.'],tip:'Wet the towel for more resistance.'},
+ 'Ball or gripper squeezes':{c:['Squeeze 3 s, release slow'],q:[[0,92,16,68,30,'tennis ball']],a:'squeeze',props:['floor','ball'],s:['Hold a tennis ball or gripper in one hand.','Squeeze as hard as you can and hold for 3 seconds.','Release slowly. Switch hands after each set.'],tip:'Fits in a travel bag.'},
+ 'Wrist curls':{c:['Forearm on thigh','Curl with the wrist only'],q:[[1,90,20,66,38,'wrist only']],a:'curl1',b:'curl2',props:['floor','chair','weights'],s:['Sit with your forearm on your thigh, wrist just past your knee.','Hold a full bottle or dumbbell and curl it up with your wrist only.','Lower slowly. Then do the set palm down.'],tip:'Light weight and full range work best.'},
+ 'Fingertip plank':{c:['On fingertips, knees down if needed'],q:[[0,96,52,80,66,'fingers spread']],a:'kneePlank',props:F,s:['Get into a push-up position on your fingertips, knees down if needed.','Spread your fingers and keep them slightly bent.','Hold for the time shown.'],tip:'Stop if your fingers hurt sharply.'},
+ 'Shuttle intervals':{top:'beep',s:['Mark two lines 20 m apart.','Jog the shuttles, turning on each line, then walk back to recover.','For the timed part, use the beep test player and run at the level shown.'],tip:'Practising at test pace makes the real thing feel familiar.'},
+ 'Hard intervals':{c:['Run hard 2 minutes','Walk 1 minute'],q:[[0,92,10,62,30,'drive arms']],a:'run1',b:'run2',props:F,s:['Warm up with 5 minutes of easy jogging.','Run hard for 2 minutes: you can only say a few words.','Walk 1 minute and repeat for the rounds shown.'],tip:'The last round should be as fast as the first.'},
+ 'Easy long run':{c:['Talking pace','Steady the whole way'],q:[],a:'run1',b:'run2',props:F,s:['Run at a pace where you could hold a conversation.','Keep going for the time shown, walking breaks are fine.','Finish feeling like you could do more.'],tip:'This builds the base that the later beep levels need.'},
+ 'Turn practice':{c:['Run to the line','Foot on the line, hips low'],q:[[1,96,30,68,62,'foot on line'],[1,30,30,48,46,'stay low']],a:'run1',b:'crouch',props:['floor','line'],s:['Run to the line.','Plant your outside foot on or over the line and drop your hips.','Push off hard back the other way.'],tip:'Good turns save time on every shuttle.'},
+ 'Stair or hill repeats':{c:['Drive up hard 30 s','Walk down'],q:[[0,94,12,64,28,'drive arms']],a:'run1',b:'run2',props:['stairs'],s:['Find stairs or a steep hill.','Go up hard for 30 seconds, driving your arms.','Walk down to recover, then repeat.'],tip:'Hotel stairwells count.'},
+ 'Illinois runs':{top:'illinois',s:['Lie face down at the start, hands by your shoulders.','On "go", get up and sprint 10 m, turn, and come back to the first centre marker.','Weave up through the centre markers and back, then sprint 10 m up and back to the finish.'],tip:'Stay low round the markers and take short steps on the turns.'},
+ '5-10-5 shuttle':{top:'shuttle',s:['Start in the middle line in a low stance.','Sprint 5 m to one side and touch the line.','Sprint 10 m to the far line, touch it, then sprint 5 m back through the middle.'],tip:'Turn with your hips low, don\'t stand up straight between lines.'},
+ 'Cone weave':{top:'weave',s:['Put 4 markers in a line, 3 m apart. Water bottles are fine.','Weave through them at speed, then turn and weave back.','Rest fully between runs.'],tip:'Look at the next marker, not the one you\'re passing.'},
+ 'Lateral shuffles':{c:['Low athletic stance','Step sideways, don\'t cross'],q:[[0,94,40,62,58,'knees bent']],a:'wide',b:'wide2',props:['floor','side'],s:['Get into a low athletic stance, feet wide.','Shuffle sideways quickly without crossing your feet.','Go 10 m one way, then 10 m back.'],tip:'Stay at the same height, don\'t bob up and down.'},
+ 'Stop and go':{c:['Sprint 10 m','Stop in 2 steps, turn'],q:[[1,30,30,48,46,'hips low to brake']],a:'run1',b:'crouch',props:F,s:['Sprint 10 m.','Stop in two steps, dropping your hips low.','Turn and sprint back.'],tip:'Braking well is half of being agile.'},
+ 'Skater hops':{c:['Land on one leg','Jump across, land soft'],q:[[0,94,64,56,62,'soft knee']],a:'skate1',b:'skate2',props:F,s:['Stand on one leg.','Jump sideways onto the other foot, landing softly with a bent knee.','Hold for a second, then jump back.'],tip:'Stick each landing before the next jump.'},
+ // weekly test events
+ 'test-gripDom':{c:['Arm by your side, squeeze 3 s'],q:[[0,90,40,58,42,'dynamometer'],[0,90,20,55,33,'elbow slightly bent']],a:'dyn',props:['floor','dyn'],s:['Stand tall with your arm by your side, elbow slightly bent.','Squeeze the dynamometer as hard as you can for 3 seconds.','Best of 2 to 3 tries per hand, with a rest between.'],tip:'If you don\'t have a dynamometer, a cheap hand dynamometer is worth buying for weekly tests.'},
+ 'test-situp':{c:['Lie back, feet free','Phase up, elbows to knees'],q:[[0,62,44,74,58,'arms crossed'],[1,22,44,38,51,'elbows touch knees'],[1,12,62,24,70,'feet down']],a:'lie',b:'situpUp',props:F,s:['Lie back, knees bent, feet flat on the floor and not held.','Arms crossed on your chest.','Phase up until your elbows touch your knees, feet staying down, then lower. That\'s a pass.'],tip:'If your feet lift, it doesn\'t count. Bend your knees more.'},
+ 'test-feet':{c:['Shoulders down','Elbows to knees'],q:[[1,22,44,38,51,'elbows touch knees'],[1,12,62,24,70,'feet held']],a:'lie',b:'situpUp',props:F,s:['Feet held or hooked, knees bent, arms crossed.','Elbows to knees on the way up, shoulder blades to the floor on the way down.','Count clean reps to 40, or as many as you get.'],tip:'Pace yourself like a long set, not a sprint.'},
+ 'test-push':{c:['Top: arms straight','Bottom: chest a fist off floor'],q:[[0,44,36,,,'body straight',[14,68,84,43]]],a:'pushTop',b:'pushBot',props:F,s:['Body straight, hands under your shoulders.','Chest to a fist from the floor, then arms straight.','Count clean reps without resting on the floor.'],tip:'Reps with sagging hips don\'t count.'},
+ 'test-agil':{top:'illinois',s:['Start lying face down, hands by your shoulders.','Run the course as drawn, weaving through the centre markers up and back.','Time from "go" to crossing the finish. Use the stopwatch.'],tip:'Course is 10 m long and 5 m wide, with 4 centre markers 3.3 m apart.'},
+ 'test-beep':{top:'beep',s:['Mark lines 20 m apart and start the beep test player.','Reach the far line by each beep. Triple beeps mean the next level is faster.','Stop after two missed lines in a row. Log the last level and shuttle you made.'],tip:'Do it last in the weekly test, after a short warm-up.'}
+};
+const infoBtn=(key,label)=>INFO[key]?`<button class="info" data-info="${esc(key)}" aria-label="How to do ${esc(label||key)}">i</button>`:'';
+function openInfo(key){
+  const d=INFO[key];if(!d)return;
+  const title=key.startsWith('test-')?GOALS.find(g=>'test-'+g.k===key).n+' (test)':key;
+  const o=document.createElement('div');o.className='sheet';o.setAttribute('role','dialog');o.setAttribute('aria-label',title);
+  o.innerHTML=`<div class="sheet-card"><div class="row"><h2>${esc(title)}</h2><button class="sec" data-close>Close</button></div>${diagram(d)}<ol>${d.s.map(x=>`<li>${x}</li>`).join('')}</ol>${d.tip?`<p class="mute">${d.tip}</p>`:''}</div>`;
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.remove()});
+  document.body.appendChild(o);o.querySelector('[data-close]').focus();
+}
+
+/* ---------- helpers ---------- */
+const b64e=t=>{const b=new TextEncoder().encode(t);let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s)};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const $=id=>document.getElementById(id);
+const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+const dayDone=(d=today())=>S.done[d]??={};
+const testThisWeek=()=>S.tests.some(x=>monday(x.date)===monday(today()));
+const weighThisWeek=()=>S.weights.some(x=>monday(x.date)===monday(today()));
+const restsThisWeek=()=>Object.entries(S.done).filter(([d,v])=>monday(d)===monday(today())&&v.rest).length;
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+const sessionsThisWeek=()=>Object.entries(S.done).filter(([d,v])=>monday(d)===monday(today())&&v.session).length;
+const weeksLeft=()=>Math.max(0,Math.ceil(days(today(),S.set.testDate)/7));
+
+function header(){
+  $('hdate').textContent=new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+  const met=GOALS.filter(g=>stat(g).minMet).length;
+  const due=!testThisWeek();
+  $('chips').innerHTML=`<span class="chip">${weeksLeft()} weeks to the test</span><span class="chip">${met} of 7 minimums met</span>${due?'<span class="chip hot">Weekly test due</span>':''}`;
+  badge();
+}
+
+/* ---------- Today ---------- */
+function renderToday(){
+  const t=today(),dd=dayDone(t),p=plan();
+  const rounds=t>='2027-02-01'?3:2;
+  const runOn=t>=S.set.runFrom;
+  const due=!testThisWeek();
+  const pref=S.set.testDay, isPref=new Date().getDay()===pref;
+  const sess=sessionsThisWeek();
+  const runTarget=runOn?(p.run.some(r=>r.need>0.3)?3:2):0;
+  let h='';
+  const restLeft=Math.max(0,(S.set.restDays??2)-restsThisWeek());
+  const afterTest=S.tests.some(x=>x.date===yesterday());
+  if(dd.rest){
+    h+=`<div class="card feature"><div class="row"><h2>Rest day</h2><span class="tag" style="background:var(--navy);color:var(--a)">Recovery</span></div><p class="mute">No workout today. Muscles get stronger while they recover, so this is part of the plan, not a break from it.</p></div>
+    <div class="card"><h3>If you feel like moving</h3><ul class="list"><li><span class="n">An easy walk, 20 to 30 minutes</span></li><li><span class="n">${infoBtn('Hamstring and hip flexor stretch')}Hamstring and hip flexor stretch</span></li><li><span class="n">Sleep a full night</span></li></ul>
+    <button class="sec" data-rest style="margin-top:10px">Undo rest day</button></div>`;
+    if(due)h+=`<div class="card"><p class="mute">Weekly test still due this week. Do it on a fresh day, not today.</p></div>`;
+  }else{
+  if(afterTest&&restLeft)h+=`<div class="card"><div class="row"><h3>Test was yesterday</h3><button class="or" data-rest>Rest today</button></div><p class="mute">A day off after the weekly test helps you recover. ${restLeft} rest day${restLeft===1?'':'s'} left this week.</p></div>`;
+  if(due)h+=`<div class="card feature"><div class="row"><h2>Weekly test${isPref?' today':' this week'}</h2><span class="tag" style="background:var(--navy);color:var(--a)">${isPref?DOW[pref]:'Any day'}</span></div><p class="mute">All seven events plus a weigh-in, beep test last. Skip any you can't do this week and log the rest.</p><button class="or" data-go="test">Start weekly test</button></div>`;
+  h+=`<div class="card"><div class="row"><h2>Tonight's ${rounds*5} minutes</h2>${dd.base?'<span class="tag met">Done</span>':''}</div><p class="mute">Before you brush your teeth. ${rounds} rounds, steady pace. On a wrecked night, one round still counts.</p><ul class="list">${BASE.map(b=>`<li><span class="n">${infoBtn(b[0])}${b[0]}</span><b>${b[1]}</b>&nbsp;<span class="mute">${b[2]}</span></li>`).join('')}</ul>
+  <div class="row" style="margin-top:10px">${Array.from({length:rounds},(_,i)=>`<button class="sec" data-round="${i+1}" aria-pressed="${(dd.rounds||0)>i}">${(dd.rounds||0)>i?'✓ ':''}Round ${i+1}</button>`).join('')}</div></div>`;
+  if(p.focus.length)h+=`<div class="card"><div class="row"><h2>Catch-up focus</h2>${dd.focus?'<span class="tag met">Done</span>':''}</div><p class="mute">Picked from your latest weekly test: the events furthest behind the pace you need for ${nice(S.set.testDate)}. Do after the rounds above.</p><button class="${S.set.away?'or':'sec'}" data-away style="margin-bottom:6px">${S.set.away?'Travel mode on: no-equipment options':'Travelling? Show no-equipment options'}</button>${p.focus.map(f=>`<div class="drill"><h3>${infoBtn(f.key,f.t)}${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div></div>`).join('')}<button class="${dd.focus?'sec':''}" data-mark="focus" style="margin-top:8px">${dd.focus?'Undo':'Mark focus done'}</button></div>`;
+  if(runOn||p.run.length){
+    h+=`<div class="card"><div class="row"><h2>Run session</h2><span class="tag ${runOn&&sess>=runTarget?'met':'on'}">${runOn?`${sess} of ${runTarget} this week`:'From '+nice(S.set.runFrom)}</span></div>`;
+    if(runOn){h+=`<p class="mute">When a chance comes up, in daylight. Not on the same day as the weekly test.</p><div class="drill"><h3>${infoBtn('Run and walk, 20 minutes')}Run and walk, 20 minutes</h3><div>Run 1 minute, walk 2 minutes, repeat. Lengthen the runs as it gets easier. Sharp ankle pain or swelling means walk this week.</div></div>${p.run.map(f=>`<div class="drill"><h3>${infoBtn(f.key,f.t)}Then: ${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div></div>`).join('')}<button class="${dd.session?'sec':''}" data-mark="session" style="margin-top:8px">${dd.session?'Undo':'Mark session done'}</button>`}
+    else h+=`<p class="mute">Until then, walk: take the stairs, walk the terminal instead of sitting in the lounge. Runs start ${nice(S.set.runFrom)}.</p>`;
+    h+='</div>';
+  }
+  if(!afterTest||!restLeft)h+=`<div class="card"><div class="row"><h3>Need recovery?</h3>${restLeft?'<button class="sec" data-rest>Make today a rest day</button>':''}</div><p class="mute">${restLeft?`${restLeft} of ${S.set.restDays??2} rest days left this week. Take one when you're sore, run down or after a hard day.`:'You have used this week\'s rest days. On a rough night, one round still counts.'}</p></div>`;
+  }
+  if(S.set.pcKey||workoutDone()){const ok=workoutDone();
+    h+=`<div class="card" style="${ok?'border-color:var(--ok)':''}"><div class="row"><h2>${ok?'Games unlocked':'Games locked'}</h2><span class="tag ${ok?'met':'none'}">PC</span></div>${ok?`<p class="mute">Today's code for the PC gate:</p><div class="big" id="ucode" style="font-size:44px;font-weight:700;letter-spacing:2px">······</div>`:`<p class="mute">Finish all rounds${p.focus.length?' and the catch-up focus':''} (or the weekly test, or take a rest day) to get today's code for Steam and WoW.</p>`}</div>`}
+  $('v-today').innerHTML=h;fillCode();
+}
+
+/* ---------- Progress ---------- */
+function spark(g,h){
+  if(h.length<2||g.type==='pass')return '';
+  const tg=stat(g).minMet?g.s:g.t;
+  const vs=h.map(p=>p.v).concat(tg),lo=Math.min(...vs),hi=Math.max(...vs),r=hi-lo||1;
+  const X=i=>4+i*(292/(h.length-1)),Y=v=>40-((v-lo)/r)*34;
+  return `<svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"><line x1="0" x2="300" y1="${Y(tg)}" y2="${Y(tg)}" stroke="var(--mute)" stroke-dasharray="4 4" stroke-width="1.5"/><polyline fill="none" stroke="var(--skyd)" stroke-width="2.5" points="${h.map((p,i)=>`${X(i)},${Y(p.v)}`).join(' ')}"/>${h.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="3" fill="var(--skyd)"/>`).join('')}</svg>`;
+}
+function renderProgress(){
+  const all=GOALS.map(g=>stat(g)),met=all.filter(s=>s.minMet).length,str=all.filter(s=>s.strMet).length,ready=Math.round(all.reduce((a,s)=>a+s.pct,0)/GOALS.length*100);
+  const onTrack=all.filter(s=>s.minMet||(s.proj&&s.proj.ahead)).length,dl=Math.max(0,days(today(),S.set.testDate));
+  let h=`<div class="card feature"><div class="row" style="align-items:flex-end"><div><div class="big" style="font-size:48px;font-weight:700">${dl}</div><div class="mute">days to the test on ${nice(S.set.testDate)}</div></div><div style="text-align:right"><div class="big" style="font-size:40px;font-weight:700">${ready}%</div><div class="mute">test-ready</div></div></div>
+  <div class="bar" style="background:#00000033"><i style="width:${ready}%;background:var(--at)"></i></div>
+  <p class="mute" style="margin:6px 0 0">${met} of 7 minimums met, ${str} of 7 stretch goals. ${onTrack} of 7 minimums met or on a trend to make it. The workouts aim for the 120% stretch goals, so "on pace" means on a straight line from your first test to the stretch goal on test day.</p></div>`;
+  for(const g of GOALS){const s=stat(g),[c,l]=STATE[s.state];const pbn=(S.pbs||[]).filter(x=>x.k===g.k).length;
+    const which=s.minMet?'stretch goal':'minimum';
+    const pj=s.strMet?'<span style="color:var(--ok)">Stretch goal met. Keep it there.</span>':g.type==='pass'&&s.minMet?`Passed. Stretch: ${g.s} passes in a row (${passRun(s.h)} so far).`:!s.proj?(s.h.length?'Projection shows after your second test.':''):s.proj.flat?`<span style="color:var(--ord)">Not trending toward the ${which} yet.</span>`:s.proj.ahead?`On this trend: ${which} by ${nice(s.proj.date)}, <b style="color:var(--ok)">${s.proj.weeks} week${s.proj.weeks===1?'':'s'} ahead</b>.`:`On this trend: ${which} by ${nice(s.proj.date)}, <b style="color:var(--ord)">${s.proj.weeks} week${s.proj.weeks===1?'':'s'} late</b>.`;
+    const bp=s.minMet?s.spct:s.pct;
+    h+=`<div class="card"><div class="row"><h3>${g.n}</h3><span class="row" style="gap:6px">${s.minMet&&!s.strMet?'<span class="tag met">Minimum met</span>':''}<span class="tag ${c}">${l}</span></span></div>
+    <div class="bar"><i class="${c}" style="width:${Math.round(bp*100)}%"></i></div>
+    <div class="row mute"><span>${s.minMet?`${Math.round(s.spct*100)}% of stretch`:`${Math.round(s.pct*100)}% of minimum`}${pbn?` · <span class="tag on">PB ×${pbn}</span>`:''}</span></div>
+    ${pj?`<div style="font-size:15px;margin:2px 0 4px">${pj}</div>`:''}
+    <div class="row mute"><span>Best ${fmt(g,s.best)} · Latest ${fmt(g,s.last)}</span><span>Min ${goalText(g,g.t)} · Stretch ${goalText(g,g.s)}</span></div>
+    ${g.d?`<div class="mute" style="margin-top:6px">${g.d}</div>`:''}${spark(g,s.h)}</div>`}
+  const w=[...S.weights].sort((a,b)=>a.date<b.date?1:-1);
+  h+=`<div class="card"><h3>Weight</h3>${w.length?`<ul class="list">${w.slice(0,8).map(x=>`<li><span class="n">${nice(x.date)}</span><b>${x.kg} kg</b></li>`).join('')}</ul>`:'<p class="mute">No weigh-ins yet.</p>'}</div>`;
+  $('v-progress').innerHTML=h;
+}
+
+/* ---------- Test ---------- */
+let draft={};
+function renderTest(){
+  const last=[...S.tests].sort((a,b)=>a.date<b.date?1:-1);
+  let h=`<div class="card"><h2>Weekly test</h2><p class="mute">Order: grip, sit-up technique, feet-held sit-ups, push-ups, Illinois agility, then the beep test last. Leave blank anything you skip.</p>
+  <div class="two"><div><label for="tdate">Date</label><input id="tdate" type="date" value="${draft.date||today()}"></div><div></div></div>
+  <div class="two"><div><label for="f-gripDom">${infoBtn('test-gripDom','Grip, dominant')}Grip, dominant</label><input id="f-gripDom" type="number" inputmode="decimal" placeholder="target 45"></div><div><label for="f-gripNon">${infoBtn('test-gripNon','Grip, non-dominant')}Grip, non-dominant</label><input id="f-gripNon" type="number" inputmode="decimal" placeholder="target 40"></div></div>
+  <label>${infoBtn('test-situp','Sit-up technique')}Sit-up technique</label><div class="seg" id="seg-situp"><button class="sec" data-v="1">Pass</button><button class="sec" data-v="0">Not yet</button><button class="sec on" data-v="">Skipped</button></div>
+  <div class="two"><div><label for="f-feet">${infoBtn('test-feet','Feet-held sit-ups')}Feet-held sit-ups</label><input id="f-feet" type="number" inputmode="numeric" placeholder="target 40"></div><div><label for="f-push">${infoBtn('test-push','Push-ups')}Push-ups</label><input id="f-push" type="number" inputmode="numeric" placeholder="target 30"></div></div>
+  <label for="f-agil">${infoBtn('test-agil','Illinois agility (seconds)')}Illinois agility (seconds)</label><div class="row"><input id="f-agil" type="number" inputmode="decimal" step="0.01" placeholder="under 19" style="flex:1"><button class="sec" id="openWatch">Stopwatch</button></div>
+  <label>${infoBtn('test-beep','Beep test')}Beep test reached</label><div class="row"><div class="two" style="flex:1"><input id="f-bl" type="number" inputmode="numeric" placeholder="Level"><input id="f-bs" type="number" inputmode="numeric" placeholder="Shuttle"></div><button class="or" id="openBeep">Beep test</button></div>
+  <label for="f-kg">Weigh-in (kg)</label><input id="f-kg" type="number" inputmode="decimal" step="0.1" placeholder="optional, first thing in the morning">
+  <button id="saveTest" style="width:100%;margin-top:16px">Save results</button></div>`;
+  h+=`<div class="card"><h3>Past tests</h3>${last.length?last.map(t=>`<div class="drill"><div class="row"><b>${nice(t.date)}</b><button class="ghost" data-del="${esc(t.id)}">Delete</button></div><div class="mute">${GOALS.filter(g=>t.r[g.k]!=null).map(g=>`${g.n}: ${fmt(g,t.r[g.k])}`).join(' · ')}</div></div>`).join(''):'<p class="mute">Your results will show here.</p>'}</div>`;
+  $('v-test').innerHTML=h;
+}
+function readTest(){
+  const n=id=>{const v=$(id).value;return v===''?null:Number(v)};
+  const r={gripDom:n('f-gripDom'),gripNon:n('f-gripNon'),feet:n('f-feet'),push:n('f-push'),agil:n('f-agil')};
+  const sv=document.querySelector('#seg-situp .on').dataset.v;r.situp=sv===''?null:Number(sv);
+  const bl=n('f-bl'),bs=n('f-bs');r.beep=bl?beepScore(bl,bs||0):null;
+  for(const k in r)if(r[k]==null||Number.isNaN(r[k]))delete r[k];
+  return r;
+}
+
+/* ---------- Settings ---------- */
+function renderSettings(){
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $('v-settings').innerHTML=`
+  <div class="card"><h2>Test and schedule</h2>
+  <label for="s-date">Test date</label><input id="s-date" type="date" value="${esc(S.set.testDate)}">
+  <p class="mute">Pace, projections and catch-up focus all count down to this date.</p>
+  <label for="s-day">Usual weekly test day</label><select id="s-day">${DOW.map((d,i)=>`<option value="${i}" ${i==S.set.testDay?'selected':''}>${d}</option>`).join('')}</select>
+  <p class="mute">Your weeks move around, so the test can be any day. This is only the day it nudges you.</p>
+  <label for="s-rest">Rest days a week</label><select id="s-rest">${[1,2,3].map(n=>`<option value="${n}" ${n==(S.set.restDays??2)?'selected':''}>${n}</option>`).join('')}</select>
+  <p class="mute">Pick them as you go: your schedule moves, so there are no fixed rest days.</p>
+  <label for="s-run">Start run sessions from</label><input id="s-run" type="date" value="${esc(S.set.runFrom)}"></div>
+  <div class="card"><h2>Reminders</h2>
+  <p class="mute">The surest reminders on a phone are calendar alerts. This adds a nightly 9 pm "10 minutes before bed" and a weekly test reminder on your test day at 8 am to your calendar.</p>
+  <button id="ics">Add reminders to my calendar</button>
+  <p class="mute" style="margin-top:14px">App notifications: ${perm==='granted'?'on':perm==='denied'?'blocked in your phone settings':perm==='unsupported'?(standalone?'not supported here':'install the app to your home screen first'):'off'}. When on, the app icon shows a badge for what's due, and Android also gets a daily nudge on test day.</p>
+  ${perm==='default'?'<button class="sec" id="notif">Turn on notifications</button>':''}</div>
+  <div class="card"><h2>PC game lock</h2>
+  <p class="mute">Steam and WoW close on your PC until you enter the day's code, which this app shows once the workout is done.</p>
+  ${S.set.pcKey?`<p class="mute">Pairing key (paste this into the PC installer):</p><code style="display:block;padding:10px;border-radius:8px;background:#0e0f11;color:var(--a);font-size:15px;overflow-wrap:anywhere">${esc(S.set.pcKey)}</code><div class="row" style="margin-top:10px"><button class="sec" id="copykey">Copy key</button><button class="ghost" id="newkey">Make a new key</button></div>`:'<button id="newkey">Set up PC game lock</button>'}</div>
+  <div class="card"><h2>Backup</h2><p class="mute">Your data lives only on this phone. Copy a backup now and then, and paste it here to restore.</p>
+  <div class="row"><button class="sec" id="exp">Copy backup</button><button class="sec" id="imp">Restore from paste</button></div>
+  <textarea id="bk" placeholder="Paste a backup here, then press Restore" style="margin-top:10px"></textarea></div>
+  ${standalone?'':'<div class="card"><h3>Install on your phone</h3><p class="mute">iPhone: Safari → Share → Add to Home Screen. Android: Chrome menu → Install app.</p></div>'}`;
+}
+
+/* ---------- calendar file ---------- */
+function ics(){
+  const now=new Date(),st=ymd(now).replace(/-/g,'');
+  const nextDay=d=>{const x=new Date();x.setDate(x.getDate()+((d-x.getDay()+7)%7));return ymd(x).replace(/-/g,'')};
+  const by=['SU','MO','TU','WE','TH','FR','SA'][S.set.testDay];
+  const stamp=now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const ev=(uid,start,rule,sum,desc)=>`BEGIN:VEVENT\r\nUID:${uid}@testprep\r\nDTSTAMP:${stamp}\r\nDTSTART:${start}\r\nDURATION:PT15M\r\nRRULE:${rule}\r\nSUMMARY:${sum}\r\nDESCRIPTION:${desc}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${sum}\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+  const body=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//testprep//EN\r\nCALSCALE:GREGORIAN\r\n`+
+   ev('bedtime',st+'T210000','FREQ=DAILY;UNTIL='+S.set.testDate.replace(/-/g,'')+'T235959','10 minutes before bed','Tonight\'s rounds and catch-up focus are in the Test prep app.')+
+   ev('weekly-test',nextDay(S.set.testDay)+'T080000','FREQ=WEEKLY;BYDAY='+by+';UNTIL='+S.set.testDate.replace(/-/g,'')+'T235959','Weekly fitness test','All seven events\\, beep test last. If today does not suit\\, any day this week works.')+
+   'END:VCALENDAR\r\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));a.download='test-prep-reminders.ics';document.body.appendChild(a);a.click();a.remove();
+  toast('Open the file to add it to your calendar');
+}
+
+/* ---------- notifications / badge / service worker ---------- */
+function celebrate(wins){
+  const o=document.createElement('div');o.className='cele';
+  const met=wins.filter(w=>w.met);
+  o.innerHTML=`<canvas></canvas><div class="cele-card"><h2>${met.some(w=>w.met==='Stretch met')?'Stretch goal smashed':met.length?(met.length>1?'Minimums unlocked':'Minimum unlocked'):(wins.length>1?'New personal bests':'New personal best')}</h2>${wins.map(w=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${w.g.n}</span><b>${fmt(w.g,w.v)}${w.met?` <span class="tag met">${w.met}</span>`:''}</b></div>`).join('')}${met.some(w=>w.met==='Minimum met')?'<p class="mute">Stretch goal unlocked: 120% by test day.</p>':''}<button style="width:100%;margin-top:12px">Nice</button></div>`;
+  document.body.appendChild(o);o.querySelector('button').onclick=()=>o.remove();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=o.querySelector('canvas'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#d4ff3a','#9be15d','#22c55e','#1f9d55','#ffffff'];
+  const P=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*0.5,vx:(Math.random()-0.5)*3,vy:2+Math.random()*4,r:Math.random()*6.28,vr:(Math.random()-0.5)*0.3,c:cols[Math.random()*cols.length|0],w:6+Math.random()*6}));
+  const t0=performance.now();
+  const step=t=>{if(!o.isConnected)return;cx.clearRect(0,0,cv.width,cv.height);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=0.05;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);cx.restore()}if(t-t0<3500)requestAnimationFrame(step);else cx.clearRect(0,0,cv.width,cv.height)};
+  requestAnimationFrame(step);
+}
+/* PC unlock: a 6-digit code from HMAC-SHA256(key, local date). The PC gate computes the same code. */
+const hexBytes=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+async function unlockCode(d=today()){
+  if(!S.set.pcKey||!crypto.subtle)return null;
+  const k=await crypto.subtle.importKey('raw',hexBytes(S.set.pcKey),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const s=new Uint8Array(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(d)));
+  return String((s[0]*16777216+s[1]*65536+s[2]*256+s[3])%1000000).padStart(6,'0');
+}
+function workoutDone(){
+  const t=today(),dd=dayDone(t);
+  if(S.tests.some(x=>x.date===t))return true; // the weekly test counts as the day's workout
+  if(dd.rest)return true;                       // so does a planned rest day
+  const rounds=t>='2027-02-01'?3:2;
+  return (dd.rounds||0)>=rounds&&(!plan().focus.length||!!dd.focus);
+}
+async function fillCode(){const e=$('ucode');if(!e)return;const c=await unlockCode();e.textContent=c?c.replace(/(...)(...)/,'$1 $2'):'Set up in Settings'}
+function dueCount(){const dd=dayDone();return (testThisWeek()?0:1)+(!dd.base&&!dd.rest?1:0)}
+function badge(){try{if(navigator.setAppBadge){const n=dueCount();n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
+async function syncSW(){try{if(!('caches' in window))return;const c=await caches.open('testprep-state');await c.put('/state.json',new Response(JSON.stringify({testDay:S.set.testDay,testWeeks:S.tests.map(t=>monday(t.date)),testDate:S.set.testDate})))}catch(e){}}
+async function enableNotif(){
+  try{const p=await Notification.requestPermission();if(p==='granted'){const r=await navigator.serviceWorker?.ready;r?.showNotification('Notifications on',{body:'You\'ll get a nudge on test day.',icon:'icon-192.png'});
+    try{if(r?.periodicSync)await r.periodicSync.register('testprep-daily',{minInterval:12*3600e3})}catch(e){}}}catch(e){toast('Notifications are not available here')}
+  renderSettings();
+}
+async function nudge(){ // when the app is opened on test day and the test isn't done, show one notification a day
+  try{if(Notification.permission!=='granted'||testThisWeek()||new Date().getDay()!==Number(S.set.testDay)||S.set.notifyDay===today())return;
+  const r=await navigator.serviceWorker?.ready;if(!r)return;S.set.notifyDay=today();save();
+  r.showNotification('Weekly test day',{body:'Your weekly test is due. Beep test last.',icon:'icon-192.png',tag:'weekly'})}catch(e){}
+}
+
+/* ---------- beep test player ---------- */
+let ac,beepRun=null,wake=null,unlockEl=null;
+// iPhones mute Web Audio when the ring/silent switch is on. Marking the session as playback,
+// and keeping a silent <audio> element playing, routes the beeps like music so they are heard.
+function silentWav(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b);const w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unlockAudio(){ // must run inside the tap
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!unlockEl){unlockEl=new Audio(silentWav());unlockEl.loop=true;unlockEl.setAttribute('playsinline','')}unlockEl.play().catch(()=>{})}catch(e){}
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+}
+function soundTest(){unlockAudio();const t=ac.currentTime+0.15;tone(t,660,0.15,0.5);tone(t+0.5,880,0.18);tone(t+1,1046,0.4,0.7);setTimeout(()=>{try{unlockEl&&unlockEl.pause()}catch(e){}},1800)}
+function tone(at,f=880,d=0.18,v=0.6){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+0.01);g.gain.setValueAtTime(v,at+d-0.02);g.gain.linearRampToValueAtTime(0,at+d);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+d+0.02)}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-AU';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+function buildSchedule(t0){ // times at which each shuttle ends
+  const out=[];let t=t0;
+  SHUTTLES.forEach((n,i)=>{const L=i+1,dur=20/(speed(L)/3.6);for(let s=1;s<=n;s++){t+=dur;out.push({L,s,t,dur,last:s===n})}});return out;
+}
+function openPlayer(mode){
+  $('player').classList.add('on');$('p-title').textContent=mode==='beep'?'Beep test':'Illinois stopwatch';
+  $('player').dataset.mode=mode;resetPlayer();
+}
+function resetPlayer(){
+  const m=$('player').dataset.mode;
+  $('p-lv').textContent=m==='beep'?'–':'0.00';$('p-sh').textContent='Ready';$('p-arc').style.strokeDashoffset=276.5;
+  $('p-info').textContent=m==='beep'?'20 m shuttle run. Lines 20 m apart, volume up, phone where you can hear it. Level 1 starts at 8 km/h.':'Press Start, then get in position: 5 beeps count down, a long beep means go. Press Stop as you cross the finish.';
+  $('p-ctl').innerHTML=`<button class="or big" id="p-start">Start</button><button class="sec" id="p-snd">Test sound</button>`;
+}
+async function startBeep(){
+  ac??=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  const t0=ac.currentTime+5.2;
+  for(let i=0;i<5;i++)tone(ac.currentTime+0.2+i,i===4?0:660,0.12,i===4?0:0.4);
+  say('Starting in five seconds');
+  const sched=buildSchedule(t0);
+  sched.forEach(x=>{if(x.last){tone(x.t,1046,0.15);tone(x.t+0.22,1046,0.15);tone(x.t+0.44,1046,0.15)}else tone(x.t)});
+  tone(t0,1046,0.3);
+  beepRun={t0,sched,i:0,said:0};
+  $('p-ctl').innerHTML=`<button class="or big" id="p-out">I'm out</button><button class="sec" id="p-stop">Cancel</button>`;
+  const loop=()=>{if(!beepRun)return;const now=ac.currentTime,R=beepRun;
+    while(R.i<R.sched.length&&R.sched[R.i].t<=now)R.i++;
+    if(now<R.t0){$('p-lv').textContent=Math.ceil(R.t0-now);$('p-sh').textContent='Get ready';}
+    else if(R.i>=R.sched.length){finishBeep();return}
+    else{const c=R.sched[R.i];$('p-lv').textContent=c.L;$('p-sh').textContent=`Shuttle ${c.s} of ${SHUTTLES[c.L-1]}`;
+      const frac=1-(c.t-now)/c.dur;$('p-arc').style.strokeDashoffset=276.5*(1-frac);
+      if(c.s===1&&R.said!==c.L){R.said=c.L;say('Level '+c.L)}
+      $('p-info').textContent=`${speed(c.L)} km/h · ${c.dur.toFixed(2)} s a shuttle`}
+    requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+}
+function stopAudio(){try{ac&&ac.close()}catch(e){}ac=null;try{unlockEl&&unlockEl.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{wake&&wake.release()}catch(e){}wake=null}
+function finishBeep(){
+  const R=beepRun;beepRun=null;stopAudio();
+  const done=R&&R.i>0?R.sched[R.i-1]:null;
+  const L=done?done.L:1,Sh=done?done.s:0;
+  $('p-lv').textContent=`${L}.${pad(Sh)}`;$('p-sh').textContent='Last shuttle completed';
+  $('p-info').textContent='Change it if you missed a beep earlier. The official test stops you after two missed lines in a row.';
+  $('p-ctl').innerHTML=`<div class="two"><input id="p-L" type="number" inputmode="numeric" value="${L}" aria-label="Level"><input id="p-S" type="number" inputmode="numeric" value="${Sh}" aria-label="Shuttle"></div><button class="or big" id="p-use">Use this result</button><button class="sec" id="p-again">Start again</button>`;
+}
+let sw=null;
+async function startWatch(){
+  ac??=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  const go=ac.currentTime+5.1;
+  for(let i=5;i>=1;i--)tone(go-i,660,0.15,0.5);   // a beep each second: 5, 4, 3, 2, 1
+  tone(go,1046,0.5,0.7);                           // long high beep: go
+  sw={go};$('p-ctl').innerHTML=`<button class="or big" id="w-stop">Stop</button>`;
+  const loop=()=>{if(!sw||sw.end!=null||!ac)return;const now=ac.currentTime;
+    if(now<sw.go){$('p-lv').textContent=Math.ceil(sw.go-now);$('p-sh').textContent='Get in position';$('w-stop').textContent='Cancel'}
+    else{$('p-lv').textContent=(now-sw.go).toFixed(2);$('p-sh').textContent='seconds';$('w-stop').textContent='Stop'}
+    requestAnimationFrame(loop)};loop();
+}
+function stopWatch(){
+  const now=ac?ac.currentTime:0;
+  if(!sw||now<sw.go){sw=null;stopAudio();resetPlayer();return}
+  sw.end=now;const s=(now-sw.go).toFixed(2);stopAudio();
+  $('p-lv').textContent=s;$('p-sh').textContent=s<19?'Under 19 s':'Target under 19 s';$('p-ctl').innerHTML=`<button class="or big" id="w-use">Use ${s} s</button><button class="sec" id="p-again">Again</button>`;sw.val=s}
+
+/* ---------- routing & events ---------- */
+const VIEWS={today:renderToday,progress:renderProgress,test:renderTest,settings:renderSettings};
+let cur='today';
+function show(v){cur=v;document.body.dataset.v=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));VIEWS[v]();header();scrollTo(0,0)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.info)return openInfo(b.dataset.info);
+  if(b.dataset.go)return show(b.dataset.go);
+  if('rest' in b.dataset){const dd=dayDone();dd.rest=!dd.rest;save();renderToday();header();toast(dd.rest?'Rest day. Games unlocked.':'Rest day undone');return}
+  if('away' in b.dataset){S.set.away=!S.set.away;save();renderToday();return}
+  if(b.dataset.round){const dd=dayDone(),n=Number(b.dataset.round);dd.rounds=(dd.rounds||0)>=n?n-1:n;dd.base=dd.rounds>=1;save();renderToday();header();return}
+  if(b.dataset.mark){const dd=dayDone();dd[b.dataset.mark]=!dd[b.dataset.mark];save();renderToday();header();if(dd[b.dataset.mark])toast('Logged');return}
+  if(b.dataset.del){S.tests=S.tests.filter(t=>t.id!==b.dataset.del);save();renderTest();header();toast('Deleted');return}
+  if(b.parentElement?.id==='seg-situp'){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
+  switch(b.id){
+    case 'savekg':{const v=Number($('kg').value);if(v>30&&v<300){S.weights.push({date:today(),kg:v});save();renderToday();toast('Saved')}break}
+    case 'saveTest':{const r=readTest(),kg=Number($('f-kg').value);const hasKg=kg>30&&kg<300;if(!Object.keys(r).length&&!hasKg){toast('Nothing entered yet');break}
+      const before=Object.fromEntries(GOALS.map(g=>[g.k,stat(g)]));const date=$('tdate').value||today();
+      if(hasKg)S.weights.push({date,kg});if(!Object.keys(r).length){save();toast('Weight saved');show('progress');break}
+      S.tests.push({id:Date.now().toString(36),date,r});S.pbs??=[];const wins=[];
+      for(const g of GOALS){const v=r[g.k],b=before[g.k];if(v==null)continue;const a=stat(g);
+        const pb=b.best!=null&&better(g,v,b.best);if(pb)S.pbs.push({date,k:g.k,v});
+        const lvl=a.strMet&&!b.strMet?'Stretch met':a.minMet&&!b.minMet?'Minimum met':'';
+        if(pb||lvl)wins.push({g,v,met:lvl})}
+      save();draft={};show('progress');wins.length?celebrate(wins):toast('Results saved');break}
+    case 'openBeep':openPlayer('beep');break;
+    case 'openWatch':openPlayer('watch');break;
+    case 'p-start':unlockAudio();$('player').dataset.mode==='beep'?startBeep():startWatch();break;
+    case 'p-snd':soundTest();toast('Beep, beep, beeep. No sound? Check the volume and silent switch.');break;
+    case 'p-out':finishBeep();break;
+    case 'p-stop':beepRun=null;stopAudio();resetPlayer();break;
+    case 'p-again':beepRun=null;sw=null;stopAudio();resetPlayer();break;
+    case 'p-use':$('f-bl').value=$('p-L').value;$('f-bs').value=$('p-S').value;$('player').classList.remove('on');break;
+    case 'w-stop':stopWatch();break;
+    case 'w-use':$('f-agil').value=sw.val;sw=null;$('player').classList.remove('on');break;
+    case 'p-close':beepRun=null;sw=null;stopAudio();$('player').classList.remove('on');break;
+    case 'ics':ics();break;
+    case 'newkey':{const a=crypto.getRandomValues(new Uint8Array(16));S.set.pcKey=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');save();renderSettings();toast('New key made. Re-run the PC installer with it.');break}
+    case 'copykey':navigator.clipboard?.writeText(S.set.pcKey).then(()=>toast('Key copied'),()=>toast('Select the key and copy it'));break;
+    case 'notif':enableNotif();break;
+    case 'exp':{const t=b64e(JSON.stringify(S));$('bk').value=t;navigator.clipboard?.writeText(t).then(()=>toast('Backup copied'),()=>toast('Select the text and copy it'));break}
+    case 'imp':{try{const raw=$('bk').value.trim();const d=JSON.parse(raw.startsWith('{')?raw:b64d(raw));if(!d.tests)throw 0;S={...structuredClone(DEF),...d,set:{...DEF.set,...d.set}};save();toast('Restored');show('progress')}catch(e){toast('That doesn\'t look like a backup')}break}
+  }
+});
+document.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='s-date'&&e.target.value)S.set.testDate=e.target.value;
+  else if(id==='s-day')S.set.testDay=Number(e.target.value);
+  else if(id==='s-rest')S.set.restDays=Number(e.target.value);
+  else if(id==='s-run'&&e.target.value)S.set.runFrom=e.target.value;
+  else return;
+  save();header();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){VIEWS[cur]();header();nudge()}});
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+show(location.hash.slice(1) in VIEWS?location.hash.slice(1):'today');
+syncSW();nudge();
+}
+</script>
+</body>
+</html>
