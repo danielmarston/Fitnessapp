@@ -69,6 +69,9 @@ nav button{background:none;color:#777;border-radius:0;padding:10px 4px 12px;font
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--a)}
 .view{display:none}.view.on{display:block}
+.view.inR{animation:inR .22s ease-out}.view.inL{animation:inL .22s ease-out}
+@keyframes inR{from{transform:translateX(40px);opacity:.4}}@keyframes inL{from{transform:translateX(-40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.view.inR,.view.inL{animation:none}}
 .drill{padding:12px 0;border-top:1px solid var(--line)}
 .drill:first-of-type{border-top:0}
 .why{font-size:14px;color:var(--mute);margin-top:2px}
@@ -102,6 +105,8 @@ svg.dia{width:100%;display:block;margin:14px 0 4px;background:#111214;border-rad
 .dia .ghost{opacity:.22}.dia .mov{stroke:var(--a);stroke-width:2.2;fill:none}
 .dia .sep{stroke:#2a2c30;stroke-width:1}.dia .guide{stroke:var(--a);stroke-width:1.2;stroke-dasharray:3 3;opacity:.8}.dia .lead{stroke:var(--a);stroke-width:1;opacity:.8}
 .dia .cn{fill:var(--a)}.dia .cnt{fill:#111;font:700 7px 'JetBrains Mono',ui-monospace,monospace}
+.ph{display:grid;gap:8px;margin:14px 0 6px}.ph.two{grid-template-columns:1fr 1fr}.ph figure{margin:0}.ph img{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#000;border-radius:10px;display:block}.ph figcaption{font-size:14px;color:var(--mute);margin-top:4px}.ph figcaption b{color:var(--a)}.phn{margin:2px 0 6px;font-size:14px}
+.cuel{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:6px 0 10px}.cuel li{font-size:13px;border:1px solid var(--a);color:var(--a);border-radius:99px;padding:2px 10px}.cred{font-size:11px;color:var(--mute);margin-top:10px}
 .cuekey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:4px 0 8px}.cuekey i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--a);color:#111;font:700 12px 'JetBrains Mono',ui-monospace,monospace;font-style:normal;margin-right:6px}
 .caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;font-size:14px;color:var(--mute);margin-bottom:6px}.caps b{color:var(--a)}
 .dia .pr{stroke:var(--mute);stroke-width:2.5;fill:none;stroke-linecap:round}
@@ -407,7 +412,35 @@ function cues(list,panel,ox,start){let n=start;return (list||[]).filter(c=>c[0]=
   const x=(px!=null&&py!=null?px:tx)+ox,y=px!=null&&py!=null?py:ty;
   return (line?`<line class="guide" x1="${line[0]+ox}" y1="${line[1]}" x2="${line[2]+ox}" y2="${line[3]}"/>`:'')+
   `<circle class="cn" cx="${x}" cy="${y-9}" r="5.5"/><text class="cnt" x="${x}" y="${y-6.6}" text-anchor="middle">${n}</text><line class="lead" x1="${x}" y1="${y-3.5}" x2="${x}" y2="${y-1}"/>`}).join('')}
-function diagram(d){
+const PB=['Pushups-0','Pushups-1'],SU=['Sit-Up-0','Sit-Up-1'],RN=['Jogging_Treadmill-0','Jogging_Treadmill-1'],TC=['Single-Cone_Sprint_Drill-0','Single-Cone_Sprint_Drill-1'];
+const P2=id=>[id+'-0',id+'-1'];
+const PH={
+ 'Sit down to a chair and stand up':P2('Chair_Squat'),'Push-ups, hands on a bed or bench':P2('Incline_Push-Up'),
+ 'Band rows':P2('Bent_Over_Two-Dumbbell_Row'),'Dumbbell or band overhead press':P2('Shoulder_Press_-_With_Bands'),
+ 'Plank':['Plank-0'],'Run and walk, 20 minutes':RN,'Hard intervals':RN,'Easy long run':RN,
+ 'Push-up sets':PB,'Slow negatives':PB,'Push-up ladder':PB,'Pyramid down':PB,'test-push':PB,'Plank shoulder taps':['Pushups-0'],
+ 'Close-grip incline push-ups':P2('Incline_Push-Up_Close-Grip'),
+ 'Feet-held sit-up sets':SU,'30-second bursts':SU,'test-feet':SU,'test-situp':SU,'Slow sit-up lowers':['Sit-Up-1','Sit-Up-0'],
+ 'Wedge sit-ups':P2('3_4_Sit-Up'),'Feet-down crunch to 45°':P2('3_4_Sit-Up'),'Dead bug':P2('Dead_Bug'),
+ 'Lying leg raises':P2('Flat_Bench_Lying_Leg_Raise'),'Hanging knee raises':P2('Hanging_Leg_Raise'),
+ 'Hamstring and hip flexor stretch':['Seated_Floor_Hamstring_Stretch-0','Kneeling_Hip_Flexor-0'],'Dead hang':['Pullups-0'],
+ 'Farmer carry':P2('Farmers_Walk'),'Ball or gripper squeezes':P2('Standing_Olympic_Plate_Hand_Squeeze'),
+ 'Wrist curls':P2('Seated_Dumbbell_Palms-Up_Wrist_Curl'),'Stair or hill repeats':P2('Power_Stairs'),
+ 'Turn practice':TC,'Stop and go':TC,'Skater hops':P2('Lateral_Bound'),
+};
+const PHNOTE={'Feet-held sit-up sets':'The photo shows hands behind the head. For the test, cross your arms on your chest.','30-second bursts':'Cross your arms on your chest, not behind your head as in the photo.','test-feet':'Arms crossed on your chest, not behind your head as in the photo.','Band rows':'Photos show dumbbells; a band works the same way.','Wedge sit-ups':'Photos show a partial sit-up; add a wedge under your back.','Feet-down crunch to 45°':'Keep your arms crossed and feet free, unlike the photo.','Stair or hill repeats':'Same drive on stairs or a hill.','Ball or gripper squeezes':'Same squeeze with a ball or gripper.','Turn practice':'Plant, turn, and go back the way you came.','Hanging knee raises':'Knees to hip height is enough to start.','test-situp':'Test form: arms crossed, feet on the ground, not held.','Slow sit-up lowers':'Arms crossed, feet flat; take 4 s to go down.'};
+function photos(key,d){
+  const ph=PH[key];if(!ph)return'';
+  const lab=d.c||[];
+  return `<div class="ph${ph.length>1?' two':''}">${ph.map((f,i)=>`<figure><img src="img/${f}.jpg" alt="${esc(key)}: ${esc(lab[i]||'')}" loading="lazy" width="640" height="427"><figcaption>${lab[i]?`<b>${ph.length>1?(i?'End':'Start')+':':''}</b> ${lab[i]}`:''}</figcaption></figure>`).join('')}</div>${PHNOTE[key]?`<p class="mute phn">${PHNOTE[key]}</p>`:''}`;
+}
+function diagram(d,key){
+  const cuesL=d.q&&d.q.length?`<ul class="cuel">${d.q.map(c=>`<li>${c[5]}</li>`).join('')}</ul>`:'';
+  if(d.top)return `<svg class="dia" viewBox="0 0 260 98">${arrowDefs}${TOP[d.top]()}</svg>`;
+  if(PH[key])return photos(key,d)+cuesL;
+  return (d.c?`<div class="caps">${d.c.map((t,i)=>`<span><b>${d.c.length>1?(i?'End':'Start')+':':''}</b> ${t}</span>`).join('')}</div>`:'')+cuesL;
+}
+function diagramOld(d){
   const q0=(d.q||[]).filter(c=>c[0]===0).length;
   const cap=(d.c?`<div class="caps">${d.c.map((t,i)=>`<span><b>${d.c.length>1?(i?'End':'Start')+':':''}</b> ${t}</span>`).join('')}</div>`:'')+
     (d.q&&d.q.length?`<div class="cuekey">${d.q.map((c,i)=>`<span><i>${i+1}</i>${c[5]}</span>`).join('')}</div>`:'');
@@ -472,7 +505,7 @@ function openInfo(key){
   const d=INFO[key];if(!d)return;
   const title=key.startsWith('test-')?GOALS.find(g=>'test-'+g.k===key).n+' (test)':key;
   const o=document.createElement('div');o.className='sheet';o.setAttribute('role','dialog');o.setAttribute('aria-label',title);
-  o.innerHTML=`<div class="sheet-card"><div class="row"><h2>${esc(title)}</h2><button class="sec" data-close>Close</button></div>${diagram(d)}<ol>${d.s.map(x=>`<li>${x}</li>`).join('')}</ol>${d.tip?`<p class="mute">${d.tip}</p>`:''}</div>`;
+  o.innerHTML=`<div class="sheet-card"><div class="row"><h2>${esc(title)}</h2><button class="sec" data-close>Close</button></div>${diagram(d,key)}<ol>${d.s.map(x=>`<li>${x}</li>`).join('')}</ol>${d.tip?`<p class="mute">${d.tip}</p>`:''}${PH[key]?'<p class="cred">Photos: Free Exercise DB, public domain</p>':''}</div>`;
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.remove()});
   document.body.appendChild(o);o.querySelector('[data-close]').focus();
 }
@@ -757,6 +790,16 @@ function stopWatch(){
 const VIEWS={today:renderToday,progress:renderProgress,test:renderTest,settings:renderSettings};
 let cur='today';
 function show(v){cur=v;document.body.dataset.v=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));VIEWS[v]();header();scrollTo(0,0)}
+/* swipe left/right between tabs */
+(()=>{const order=Object.keys(VIEWS);let x0=null,y0=0,t0=0;
+  const skip=t=>t.closest('input,textarea,select,.sheet,#player.on,.noswipe')||document.querySelector('.sheet,#player.on');
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1||skip(e.target)){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Date.now()-t0>700||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8)return;
+    const i=order.indexOf(cur)+(dx<0?1:-1);if(i<0||i>=order.length)return;
+    show(order[i]);const v=$('v-'+order[i]);v.classList.remove('inR','inL');void v.offsetWidth;v.classList.add(dx<0?'inR':'inL');
+  },{passive:true});
+})();
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
