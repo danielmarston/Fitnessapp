@@ -74,6 +74,8 @@ nav button.on{color:var(--a)}
 @media (prefers-reduced-motion:reduce){.view.inR,.view.inL{animation:none}}
 .drill{padding:12px 0;border-top:1px solid var(--line)}
 button.hold{min-height:0;padding:6px 10px;font-size:13px;margin-top:6px;flex:none}.list li button.hold{margin-top:0}
+button.dice{flex:none;width:34px;height:34px;min-height:0;padding:0;border-radius:8px;background:none;border:2px solid #4a4e55;color:var(--a);font-size:22px;line-height:1;display:grid;place-items:center}
+button.dice.spin{animation:spin .35s ease-out}@keyframes spin{to{transform:rotate(360deg)}}
 button.tick{flex:none;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:none;border:2px solid #4a4e55;color:transparent;font-size:18px;line-height:1;display:grid;place-items:center;margin-left:auto}
 button.tick[aria-pressed=true]{background:var(--a);border-color:var(--a);color:var(--at,#111)}
 .dt{display:flex;gap:10px;align-items:flex-start}.dt>div{flex:1}.drill.done h3,.list li.done .n{opacity:.55;text-decoration:line-through}
@@ -287,9 +289,12 @@ function drill(g,st,slot=0){
   const lvl=st.need>0.45?3:st.need>0.25?2:1;
   const why=st.state==='none'?'No result yet, so a starter dose.':st.expected!=null&&st.state==='behind'?`Best ${fmt(g,st.best)}. On pace for the ${goalText(g,g.s)} stretch you'd be near ${fmt(g,st.expected)} by now.`:st.state==='behind'?(st.minMet?'Passed, now making it reliable.':'Not passed yet, so it gets practice.'):`Best ${fmt(g,st.best)}. Aiming for the stretch of ${goalText(g,g.s)}.`;
   let opts=LIB[g.k];if(S.set.away)opts=opts.filter(x=>x.eq==='none');
-  const day=Math.abs(days('2026-01-05',today()));
-  const x=opts[(day+slot*3+(g.k==='gripNon'?1:0))%opts.length];
-  return{t:x.t+(g.k==='gripNon'?' (extra on non-dominant hand)':''),key:x.t,d:x.d(lvl,st.last),why};
+  const day=Math.abs(days('2026-01-05',today())),rr=dayDone().rr||{},L=opts.length;
+  const at=sl=>(day+sl*3+(g.k==='gripNon'?1:0)+(rr[g.k+':'+sl]||0))%L;
+  let i=at(slot);
+  if(slot===1&&L>1&&i===at(0))i=(i+1)%L;
+  const x=opts[i];
+  return{t:x.t+(g.k==='gripNon'?' (extra on non-dominant hand)':''),key:x.t,d:x.d(lvl,st.last),why,roll:L>2||(L>1&&g.kind==='run')?g.k+':'+slot:''};
 }
 function plan(){
   const t=today(),st=GOALS.map(g=>({g,s:stat(g)}));
@@ -539,6 +544,7 @@ function header(){
 const TIMED=['Plank','Hollow hold','Dead hang','Fingertip plank','30-second bursts','Stair or hill repeats','Hard intervals','Hamstring and hip flexor stretch'];
 function holdSecs(t,d){if(!TIMED.includes(t))return 0;d=String(d||'');let m=d.match(/(\d+)\s*s\b/);if(m)return +m[1];m=d.match(/(\d+)\s*minutes?/);if(m)return +m[1]*60;m=d.match(/(\d+)–(\d+)/);return m?+m[2]:0}
 const holdBtn=(t,d)=>{const n=holdSecs(t,d);return n?`<button class="sec hold" data-hold="${n}" data-hname="${esc(t)}" aria-label="Timer for ${esc(t)}, ${n} seconds">⏱ ${n>=60?n/60+' min':n+' s'}</button>`:''};
+const diceBtn=f=>f.roll?`<button class="dice" data-roll="${esc(f.roll)}" aria-label="Swap ${esc(f.t)} for a similar exercise">⚄</button>`:'';
 const tickBtn=(id,on,label)=>`<button class="tick" data-tick="${esc(id)}" aria-pressed="${!!on}" aria-label="${on?'Done: ':'Mark done: '}${esc(label)}">✓</button>`;
 function renderToday(){
   const t=today(),dd=dayDone(t),p=plan();
@@ -561,10 +567,10 @@ function renderToday(){
   if(due)h+=`<div class="card feature"><div class="row"><h2>Weekly test${isPref?' today':' this week'}</h2><span class="tag" style="background:var(--navy);color:var(--a)">${isPref?DOW[pref]:'Any day'}</span></div><p class="mute">All seven events plus a weigh-in, beep test last. Skip any you can't do this week and log the rest.</p><button class="or" data-go="test">Start weekly test</button></div>`;
   h+=`<div class="card"><div class="row"><h2>Tonight's ${rounds*5} minutes</h2>${dd.base?'<span class="tag met">Done</span>':''}</div><p class="mute">Before you brush your teeth. ${rounds} rounds, steady pace. On a wrecked night, one round still counts.</p><ul class="list">${BASE.map(b=>{const on=(dd.rounds||0)>=rounds||dd.ticks?.['b:'+b[0]];return `<li class="${on?'done':''}"><span class="n">${infoBtn(b[0])}${b[0]}</span><b>${b[1]}</b>&nbsp;<span class="mute">${b[2]}</span>${holdBtn(b[0],b[1])}${tickBtn('b:'+b[0],on,b[0])}</li>`}).join('')}</ul>${(dd.rounds||0)<rounds?`<p class="mute" style="margin:6px 0 0">Tick each one as you go. Finishing the list completes round ${(dd.rounds||0)+1} of ${rounds}.</p>`:''}
   <div class="row" style="margin-top:10px">${Array.from({length:rounds},(_,i)=>`<button class="sec" data-round="${i+1}" aria-pressed="${(dd.rounds||0)>i}">${(dd.rounds||0)>i?'✓ ':''}Round ${i+1}</button>`).join('')}</div></div>`;
-  if(p.focus.length)h+=`<div class="card"><div class="row"><h2>Catch-up focus</h2>${dd.focus?'<span class="tag met">Done</span>':''}</div><p class="mute">Picked from your latest weekly test: the events furthest behind the pace you need for ${nice(S.set.testDate)}. Do after the rounds above.</p><button class="${S.set.away?'or':'sec'}" data-away style="margin-bottom:6px">${S.set.away?'Travel mode on: no-equipment options':'Travelling? Show no-equipment options'}</button>${p.focus.map(f=>{const on=dd.focus||dd.ticks?.['f:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${tickBtn('f:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.focus?'sec':''}" data-mark="focus" style="margin-top:8px">${dd.focus?'Undo':'Mark focus done'}</button></div>`;
+  if(p.focus.length)h+=`<div class="card"><div class="row"><h2>Catch-up focus</h2>${dd.focus?'<span class="tag met">Done</span>':''}</div><p class="mute">Picked from your latest weekly test: the events furthest behind the pace you need for ${nice(S.set.testDate)}. Do after the rounds above.</p><button class="${S.set.away?'or':'sec'}" data-away style="margin-bottom:6px">${S.set.away?'Travel mode on: no-equipment options':'Travelling? Show no-equipment options'}</button>${p.focus.map(f=>{const on=dd.focus||dd.ticks?.['f:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${diceBtn(f)}${tickBtn('f:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.focus?'sec':''}" data-mark="focus" style="margin-top:8px">${dd.focus?'Undo':'Mark focus done'}</button></div>`;
   if(runOn||p.run.length){
     h+=`<div class="card"><div class="row"><h2>Run session</h2><span class="tag ${runOn&&sess>=runTarget?'met':'on'}">${runOn?`${sess} of ${runTarget} this week`:'From '+nice(S.set.runFrom)}</span></div>`;
-    if(runOn){h+=`<p class="mute">When a chance comes up, in daylight. Not on the same day as the weekly test.</p>${(()=>{const on=dd.session||dd.ticks?.['r:base'];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn('Run and walk, 20 minutes')}Run and walk, 20 minutes</h3><div>Run 1 minute, walk 2 minutes, repeat. Lengthen the runs as it gets easier. Sharp ankle pain or swelling means walk this week.</div></div>${tickBtn('r:base',on,'Run and walk')}</div>`})()}${p.run.map(f=>{const on=dd.session||dd.ticks?.['r:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}Then: ${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${tickBtn('r:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.session?'sec':''}" data-mark="session" style="margin-top:8px">${dd.session?'Undo':'Mark session done'}</button>`}
+    if(runOn){h+=`<p class="mute">When a chance comes up, in daylight. Not on the same day as the weekly test.</p>${(()=>{const on=dd.session||dd.ticks?.['r:base'];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn('Run and walk, 20 minutes')}Run and walk, 20 minutes</h3><div>Run 1 minute, walk 2 minutes, repeat. Lengthen the runs as it gets easier. Sharp ankle pain or swelling means walk this week.</div></div>${tickBtn('r:base',on,'Run and walk')}</div>`})()}${p.run.map(f=>{const on=dd.session||dd.ticks?.['r:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}Then: ${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${diceBtn(f)}${tickBtn('r:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.session?'sec':''}" data-mark="session" style="margin-top:8px">${dd.session?'Undo':'Mark session done'}</button>`}
     else h+=`<p class="mute">Until then, walk: take the stairs, walk the terminal instead of sitting in the lounge. Runs start ${nice(S.set.runFrom)}.</p>`;
     h+='</div>';
   }
@@ -898,6 +904,10 @@ document.addEventListener('click',e=>{
   if(b.dataset.info)return openInfo(b.dataset.info);
   if(b.dataset.timer)return openPlayer(b.dataset.timer);
   if(b.dataset.tick){tick(b.dataset.tick);return}
+  if(b.dataset.roll){const dd=dayDone(),rr=dd.rr??={},k=b.dataset.roll;
+    const all=()=>{const p=plan();return[...p.focus,...p.run]},before=all(),was=before.find(f=>f.roll===k)?.t,start=rr[k]||0;
+    let ok=false;for(let n=0;n<12&&!ok;n++){rr[k]=(rr[k]||0)+1;const now=all(),me=now.find(f=>f.roll===k);ok=me&&me.t!==was&&now.every((f,i)=>f===me||f.t===before[i]?.t)}
+    if(!ok){rr[k]=start;toast('No other similar exercise for this one')}save();const y=scrollY;renderToday();scrollTo(0,y);const nb=document.querySelector(`[data-roll="${CSS.escape(b.dataset.roll)}"]`);nb?.classList.add('spin');return}
   if(b.dataset.hold){hold={n:+b.dataset.hold,name:b.dataset.hname};openPlayer('hold');return}
   if(b.dataset.go)return show(b.dataset.go);
   if('rest' in b.dataset){const dd=dayDone();dd.rest=!dd.rest;save();renderToday();header();toast(dd.rest?'Rest day. Games unlocked.':'Rest day undone');return}
