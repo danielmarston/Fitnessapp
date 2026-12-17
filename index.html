@@ -557,7 +557,11 @@ function renderToday(){
   let h='';
   const restLeft=Math.max(0,(S.set.restDays??2)-restsThisWeek());
   const afterTest=S.tests.some(x=>x.date===yesterday());
-  if(dd.rest){
+  const tested=S.tests.some(x=>x.date===t);
+  if(tested&&!dd.rest){
+    h+=`<div class="card feature"><div class="row"><h2>Test done today</h2><span class="tag" style="background:var(--navy);color:var(--a)">Workout done</span></div><p class="mute">The weekly test counts as today's workout. No rounds, catch-up or run needed. Results are on the Progress tab.</p><button class="sec" data-go="progress" style="margin-top:6px">See progress</button></div>
+    <div class="card"><h3>Recover tonight</h3><ul class="list"><li><span class="n">${infoBtn('Hamstring and hip flexor stretch')}Hamstring and hip flexor stretch</span></li><li><span class="n">Eat a proper meal and drink water</span></li><li><span class="n">Sleep a full night</span></li></ul><p class="mute" style="margin:8px 0 0">Tomorrow is a good day for a rest day.</p></div>`;
+  }else if(dd.rest){
     h+=`<div class="card feature"><div class="row"><h2>Rest day</h2><span class="tag" style="background:var(--navy);color:var(--a)">Recovery</span></div><p class="mute">No workout today. Muscles get stronger while they recover, so this is part of the plan, not a break from it.</p></div>
     <div class="card"><h3>If you feel like moving</h3><ul class="list"><li><span class="n">An easy walk, 20 to 30 minutes</span></li><li><span class="n">${infoBtn('Hamstring and hip flexor stretch')}Hamstring and hip flexor stretch</span></li><li><span class="n">Sleep a full night</span></li></ul>
     <button class="sec" data-rest style="margin-top:10px">Undo rest day</button></div>`;
@@ -727,7 +731,7 @@ function workoutDone(){
   return (dd.rounds||0)>=rounds&&(!plan().focus.length||!!dd.focus);
 }
 async function fillCode(){const e=$('ucode');if(!e)return;const c=await unlockCode();e.textContent=c?c.replace(/(...)(...)/,'$1 $2'):'Set up in Settings'}
-function dueCount(){const dd=dayDone();return (testThisWeek()?0:1)+(!dd.base&&!dd.rest?1:0)}
+function dueCount(){const dd=dayDone();return (testThisWeek()?0:1)+(!dd.base&&!dd.rest&&!S.tests.some(x=>x.date===today())?1:0)}
 function badge(){try{if(navigator.setAppBadge){const n=dueCount();n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
 async function syncSW(){try{if(!('caches' in window))return;const c=await caches.open('testprep-state');await c.put('/state.json',new Response(JSON.stringify({testDay:S.set.testDay,testWeeks:S.tests.map(t=>monday(t.date)),testDate:S.set.testDate})))}catch(e){}}
 async function enableNotif(){
