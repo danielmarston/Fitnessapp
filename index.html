@@ -95,7 +95,7 @@ svg.spark{width:100%;height:46px;display:block;margin-top:6px}
 .player button.sec{background:#2a2c30;color:var(--ink)}
 .cele{position:fixed;inset:0;z-index:40;background:#000c;display:grid;place-items:center;padding:20px}
 .cele canvas{position:absolute;inset:0;pointer-events:none}
-.cele-card{position:relative;background:var(--card);color:var(--ink);border:1px solid var(--a);border-radius:14px;padding:20px;width:min(420px,100%)}
+.cele-card{max-height:calc(100dvh - 40px);overflow:auto;position:relative;background:var(--card);color:var(--ink);border:1px solid var(--a);border-radius:14px;padding:20px;width:min(420px,100%)}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--a);color:var(--at);padding:10px 16px;border-radius:8px;font:600 14px 'JetBrains Mono',ui-monospace,monospace;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 textarea{width:100%;min-height:120px;font:14px 'JetBrains Mono',ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:#0e0f11;color:var(--ink);padding:10px}
@@ -286,8 +286,18 @@ const LIB={
   {t:'Stop and go',eq:'none',d:l=>`${4+l*2} × sprint 10 m, stop in two steps, turn and go. Deceleration is half of agility.`},
   {t:'Skater hops',eq:'none',d:l=>`${l+1} × 10 each side, stick each landing.`}]};
 LIB.gripNon=LIB.gripDom;
+/* ---------- how it felt: a 1-tap rating after each workout nudges the next session's size ---------- */
+// feel: 1 too easy, 0 about right, -1 too hard. The latest rating before today moves drills one step;
+// two of the same rating in a row move them two. Level stays within 1-4.
+const FEEL={1:'Too easy',0:'About right','-1':'Too hard'};
+function feelShift(){
+  const r=Object.entries(S.done).filter(([d,v])=>d<today()&&v.feel!=null).sort((a,b)=>a[0]<b[0]?1:-1).map(x=>x[1].feel);
+  if(!r.length||!r[0])return 0;
+  return r[0]+(r[1]===r[0]?r[0]:0);
+}
+const trained=dd=>!dd.rest&&((dd.rounds||0)>0||dd.focus||dd.session);
 function drill(g,st,slot=0){
-  const lvl=st.need>0.45?3:st.need>0.25?2:1;
+  const lvl=Math.min(4,Math.max(1,(st.need>0.45?3:st.need>0.25?2:1)+feelShift()));
   const why=st.state==='none'?'No result yet, so a starter dose.':st.expected!=null&&st.state==='behind'?`Best ${fmt(g,st.best)}. On pace for the ${goalText(g,g.s)} stretch you'd be near ${fmt(g,st.expected)} by now.`:st.state==='behind'?(st.minMet?'Passed, now making it reliable.':'Not passed yet, so it gets practice.'):`Best ${fmt(g,st.best)}. Aiming for the stretch of ${goalText(g,g.s)}.`;
   let opts=LIB[g.k];if(S.set.away)opts=opts.filter(x=>x.eq==='none');
   const day=Math.abs(days('2026-01-05',today())),rr=dayDone().rr||{},L=opts.length;
@@ -547,6 +557,7 @@ function holdSecs(t,d){if(!TIMED.includes(t))return 0;d=String(d||'');let m=d.ma
 const holdBtn=(t,d)=>{const n=holdSecs(t,d);return n?`<button class="sec hold" data-hold="${n}" data-hname="${esc(t)}" aria-label="Timer for ${esc(t)}, ${n} seconds">⏱ ${n>=60?n/60+' min':n+' s'}</button>`:''};
 const diceBtn=f=>f.roll?`<button class="dice" data-roll="${esc(f.roll)}" aria-label="Swap ${esc(f.t)} for a similar exercise">⚄</button>`:'';
 const tickBtn=(id,on,label)=>`<button class="tick" data-tick="${esc(id)}" aria-pressed="${!!on}" aria-label="${on?'Done: ':'Mark done: '}${esc(label)}">✓</button>`;
+function shiftNote(){const f=feelShift();return f?`<p class="mute" style="color:var(--a)">${f>0?'Sized up':'Eased off'} ${Math.abs(f)>1?'two steps':'a step'}: you rated ${Math.abs(f)>1?'your last two workouts':'your last workout'} ${f>0?'too easy':'too hard'}.</p>`:''}
 function renderToday(){
   const t=today(),dd=dayDone(t),p=plan();
   const rounds=t>='2027-02-01'?3:2;
@@ -572,13 +583,14 @@ function renderToday(){
   if(due)h+=`<div class="card feature"><div class="row"><h2>Weekly test${isPref?' today':' this week'}</h2><span class="tag" style="background:var(--navy);color:var(--a)">${isPref?DOW[pref]:'Any day'}</span></div><p class="mute">All seven events plus a weigh-in, beep test last. Skip any you can't do this week and log the rest.</p><button class="or" data-go="test">Start weekly test</button></div>`;
   h+=`<div class="card"><div class="row"><h2>Tonight's ${rounds*5} minutes</h2>${dd.base?'<span class="tag met">Done</span>':''}</div><p class="mute">Before you brush your teeth. ${rounds} rounds, steady pace. On a wrecked night, one round still counts.</p><ul class="list">${BASE.map(b=>{const on=(dd.rounds||0)>=rounds||dd.ticks?.['b:'+b[0]];return `<li class="${on?'done':''}"><span class="n">${infoBtn(b[0])}${b[0]}</span><b>${b[1]}</b>&nbsp;<span class="mute">${b[2]}</span>${holdBtn(b[0],b[1])}${tickBtn('b:'+b[0],on,b[0])}</li>`}).join('')}</ul>${(dd.rounds||0)<rounds?`<p class="mute" style="margin:6px 0 0">Tick each one as you go. Finishing the list completes round ${(dd.rounds||0)+1} of ${rounds}.</p>`:''}
   <div class="row" style="margin-top:10px">${Array.from({length:rounds},(_,i)=>`<button class="sec" data-round="${i+1}" aria-pressed="${(dd.rounds||0)>i}">${(dd.rounds||0)>i?'✓ ':''}Round ${i+1}</button>`).join('')}</div></div>`;
-  if(p.focus.length)h+=`<div class="card"><div class="row"><h2>Catch-up focus</h2>${dd.focus?'<span class="tag met">Done</span>':''}</div><p class="mute">Picked from your latest weekly test: the events furthest behind the pace you need for ${nice(S.set.testDate)}. Do after the rounds above.</p><button class="${S.set.away?'or':'sec'}" data-away style="margin-bottom:6px">${S.set.away?'Travel mode on: no-equipment options':'Travelling? Show no-equipment options'}</button>${p.focus.map(f=>{const on=dd.focus||dd.ticks?.['f:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${diceBtn(f)}${tickBtn('f:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.focus?'sec':''}" data-mark="focus" style="margin-top:8px">${dd.focus?'Undo':'Mark focus done'}</button></div>`;
+  if(p.focus.length)h+=`<div class="card"><div class="row"><h2>Catch-up focus</h2>${dd.focus?'<span class="tag met">Done</span>':''}</div><p class="mute">Picked from your latest weekly test: the events furthest behind the pace you need for ${nice(S.set.testDate)}. Do after the rounds above.</p>${shiftNote()}<button class="${S.set.away?'or':'sec'}" data-away style="margin-bottom:6px">${S.set.away?'Travel mode on: no-equipment options':'Travelling? Show no-equipment options'}</button>${p.focus.map(f=>{const on=dd.focus||dd.ticks?.['f:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${diceBtn(f)}${tickBtn('f:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.focus?'sec':''}" data-mark="focus" style="margin-top:8px">${dd.focus?'Undo':'Mark focus done'}</button></div>`;
   if(runOn||p.run.length){
     h+=`<div class="card"><div class="row"><h2>Run session</h2><span class="tag ${runOn&&sess>=runTarget?'met':'on'}">${runOn?`${sess} of ${runTarget} this week`:'From '+nice(S.set.runFrom)}</span></div>`;
-    if(runOn){h+=`<p class="mute">When a chance comes up, in daylight. Not on the same day as the weekly test.</p>${(()=>{const on=dd.session||dd.ticks?.['r:base'];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn('Run and walk, 20 minutes')}Run and walk, 20 minutes</h3><div>Run 1 minute, walk 2 minutes, repeat. Lengthen the runs as it gets easier. Sharp ankle pain or swelling means walk this week.</div></div>${tickBtn('r:base',on,'Run and walk')}</div>`})()}${p.run.map(f=>{const on=dd.session||dd.ticks?.['r:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}Then: ${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${diceBtn(f)}${tickBtn('r:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.session?'sec':''}" data-mark="session" style="margin-top:8px">${dd.session?'Undo':'Mark session done'}</button>`}
+    if(runOn){h+=`<p class="mute">When a chance comes up, in daylight. Not on the same day as the weekly test.</p>${p.focus.length?'':shiftNote()}${(()=>{const on=dd.session||dd.ticks?.['r:base'];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn('Run and walk, 20 minutes')}Run and walk, 20 minutes</h3><div>Run 1 minute, walk 2 minutes, repeat. Lengthen the runs as it gets easier. Sharp ankle pain or swelling means walk this week.</div></div>${tickBtn('r:base',on,'Run and walk')}</div>`})()}${p.run.map(f=>{const on=dd.session||dd.ticks?.['r:'+f.t];return `<div class="drill dt${on?' done':''}"><div><h3>${infoBtn(f.key,f.t)}Then: ${f.t}</h3><div>${f.d}</div><div class="why">${f.why}</div>${holdBtn(f.t,f.d)}</div>${diceBtn(f)}${tickBtn('r:'+f.t,on,f.t)}</div>`}).join('')}<button class="${dd.session?'sec':''}" data-mark="session" style="margin-top:8px">${dd.session?'Undo':'Mark session done'}</button>`}
     else h+=`<p class="mute">Until then, walk: take the stairs, walk the terminal instead of sitting in the lounge. Runs start ${nice(S.set.runFrom)}.</p>`;
     h+='</div>';
   }
+  if(trained(dd))h+=`<div class="card"><div class="row"><h3>How did today feel?</h3>${dd.feel!=null?'<span class="tag met">Saved</span>':''}</div><p class="mute">Tomorrow's catch-up and run drills get bigger or smaller from this.</p><div class="seg" id="seg-feel">${[1,0,-1].map(v=>`<button class="sec${dd.feel===v?' on':''}" data-feel="${v}" aria-pressed="${dd.feel===v}">${FEEL[v]}</button>`).join('')}</div></div>`;
   if(!afterTest||!restLeft)h+=`<div class="card"><div class="row"><h3>Need recovery?</h3>${restLeft?'<button class="sec" data-rest>Make today a rest day</button>':''}</div><p class="mute">${restLeft?`${restLeft} of ${S.set.restDays??2} rest days left this week. Take one when you're sore, run down or after a hard day.`:'You have used this week\'s rest days. On a rough night, one round still counts.'}</p></div>`;
   }
   if(S.set.pcKey||workoutDone()){const ok=workoutDone();
@@ -599,6 +611,7 @@ function renderProgress(){
   const onTrack=all.filter(s=>s.minMet||(s.proj&&s.proj.ahead)).length,dl=Math.max(0,days(today(),S.set.testDate));
   let h=`<div class="card feature"><div class="row" style="align-items:flex-end"><div><div class="big" style="font-size:48px;font-weight:700">${dl}</div><div class="mute">days to the test on ${nice(S.set.testDate)}</div></div><div style="text-align:right"><div class="big" style="font-size:40px;font-weight:700">${ready}%</div><div class="mute">test-ready</div></div></div>
   <div class="bar" style="background:#00000033"><i style="width:${ready}%;background:var(--at)"></i></div>
+  ${S.tests.length?'<button class="sec" data-recap style="margin-top:10px">See last weekly recap</button>':''}
   <p class="mute" style="margin:6px 0 0">${met} of 7 minimums met, ${str} of 7 stretch goals. ${onTrack} of 7 minimums met or on a trend to make it. The workouts aim for the 120% stretch goals, so "on pace" means on a straight line from your first test to the stretch goal on test day.</p></div>`;
   for(const g of GOALS){const s=stat(g),[c,l]=STATE[s.state];const pbn=(S.pbs||[]).filter(x=>x.k===g.k).length;
     const which=s.minMet?'stretch goal':'minimum';
@@ -684,11 +697,48 @@ function ics(){
 }
 
 /* ---------- notifications / badge / service worker ---------- */
-function celebrate(wins){
+/* ---------- weekly recap: shown after saving a test, and from Progress for the latest test ---------- */
+// Change since the previous result for that event, in words a person reads at a glance.
+function delta(g,v,prev){
+  if(prev==null)return '<span class="mute">first result</span>';
+  if(g.type==='pass')return v===prev?'<span class="mute">same</span>':v?'<b style="color:var(--ok)">now passing</b>':'<b style="color:var(--ord)">slipped</b>';
+  const d=g.type==='beep'?N(g,v)-N(g,prev):Math.round((v-prev)*10)/10;
+  if(!d)return '<span class="mute">same</span>';
+  const up=g.type==='lo'?d<0:d>0,u=g.type==='beep'?' shuttle'+(Math.abs(d)===1?'':'s'):g.u||'';
+  return `<b style="color:var(${up?'--ok':'--ord'})">${d>0?'+':'−'}${Math.abs(d)}${u}</b>`;
+}
+function recap(id,wins=[]){
+  const all=[...S.tests].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id<b.id?-1:1);
+  const i=all.findIndex(t=>t.id===id);if(i<0)return;const t=all[i],prior=all.slice(0,i);
+  const prevOf=k=>{for(let j=prior.length-1;j>=0;j--)if(prior[j].r[k]!=null)return prior[j].r[k];return null};
+  const w=[...S.weights].filter(x=>x.date<=t.date).sort((a,b)=>a.date<b.date?-1:1),kg=w.find(x=>x.date===t.date),pk=kg&&[...w].reverse().find(x=>x.date<t.date);
+  const wk=Object.fromEntries(wins.map(x=>[x.g.k,x]));
+  let h=`<h2>Weekly recap</h2><p class="mute" style="margin:0 0 6px">${nice(t.date)}${prior.length?', compared with your previous result for each event':''}.</p>`;
+  h+=GOALS.filter(g=>t.r[g.k]!=null).map(g=>{const x=wk[g.k];return `<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span>${g.n}</span><span style="text-align:right"><b>${fmt(g,t.r[g.k])}</b> ${delta(g,t.r[g.k],prevOf(g.k))}${x?` <span class="tag ${x.met?'met':'on'}">${x.met||'PB'}</span>`:''}</span></div>`}).join('');
+  if(kg)h+=`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span>Weight</span><span><b>${kg.kg} kg</b> ${pk?(()=>{const d=Math.round((kg.kg-pk.kg)*10)/10;return d?`<b style="color:var(${d<0?'--ok':'--ord'})">${d>0?'+':'−'}${Math.abs(d)} kg</b>`:'<span class="mute">same</span>'})():'<span class="mute">first weigh-in</span>'}</span></div>`;
+  // the week of training that led into this test
+  const from=prior.length?prior[prior.length-1].date:monday(t.date);
+  const wd=Object.entries(S.done).filter(([d])=>d>from&&d<t.date);
+  const tr=wd.filter(([,v])=>trained(v)).length,rs=wd.filter(([,v])=>v.rest).length,fl=wd.map(([,v])=>v.feel).filter(v=>v!=null);
+  h+=`<h3 style="margin-top:14px">The week behind it</h3><p class="mute" style="margin:0">${tr} training day${tr===1?'':'s'}, ${rs} rest day${rs===1?'':'s'}${fl.length?`. You rated ${[1,0,-1].map(v=>[v,fl.filter(x=>x===v).length]).filter(x=>x[1]).map(([v,n])=>`${n} ${FEEL[v].toLowerCase()}`).join(', ')}`:''}.</p>`;
+  // what's next: furthest behind now, and what the catch-up work will lean on
+  const st=GOALS.map(g=>({g,s:stat(g)})).filter(x=>x.s.state!=='stretch');
+  const sc=x=>x.s.state==='none'?0.3:x.s.need;
+  const worst=[...st].sort((a,b)=>sc(b)-sc(a));
+  if(worst.length){const p=plan();const fk=[...new Set(p.focus.map(f=>f.k))],nm=k=>GOALS.find(g=>g.k===k).n.toLowerCase();
+    const top=worst[0];
+    h+=`<h3 style="margin-top:14px">Next week</h3><p style="margin:0 0 4px">Furthest behind: <b>${top.g.n}</b>${top.s.expected!=null&&top.s.state==='behind'?`, ${fmt(top.g,top.s.last)} against ${fmt(top.g,top.s.expected)} on pace`:top.s.state==='none'?', no result yet':''}.</p>
+    <p class="mute" style="margin:0">${fk.length?`Catch-up focus starts on ${fk.map(nm).join(' and ')}, then takes turns with the other muscle groups. `:''}${p.run.length?`Run drills lean on ${nm(p.run[0].k)}.`:''}</p>`}
+  else h+=`<h3 style="margin-top:14px">Next week</h3><p class="mute" style="margin:0">Every stretch goal is met. Keep them there.</p>`;
+  h+=`<button style="width:100%;margin-top:14px">${wins.length?'Nice':'Got it'}</button>`;
+  celebrate(wins,h);
+}
+function celebrate(wins,inner){
   const o=document.createElement('div');o.className='cele';
   const met=wins.filter(w=>w.met);
-  o.innerHTML=`<canvas></canvas><div class="cele-card"><h2>${met.some(w=>w.met==='Stretch met')?'Stretch goal smashed':met.length?(met.length>1?'Minimums unlocked':'Minimum unlocked'):(wins.length>1?'New personal bests':'New personal best')}</h2>${wins.map(w=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${w.g.n}</span><b>${fmt(w.g,w.v)}${w.met?` <span class="tag met">${w.met}</span>`:''}</b></div>`).join('')}${met.some(w=>w.met==='Minimum met')?'<p class="mute">Stretch goal unlocked: 120% by test day.</p>':''}<button style="width:100%;margin-top:12px">Nice</button></div>`;
-  document.body.appendChild(o);o.querySelector('button').onclick=()=>o.remove();
+  o.innerHTML=`<canvas></canvas><div class="cele-card">${inner??`<h2>${met.some(w=>w.met==='Stretch met')?'Stretch goal smashed':met.length?(met.length>1?'Minimums unlocked':'Minimum unlocked'):(wins.length>1?'New personal bests':'New personal best')}</h2>${wins.map(w=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${w.g.n}</span><b>${fmt(w.g,w.v)}${w.met?` <span class="tag met">${w.met}</span>`:''}</b></div>`).join('')}${met.some(w=>w.met==='Minimum met')?'<p class="mute">Stretch goal unlocked: 120% by test day.</p>':''}<button style="width:100%;margin-top:12px">Nice</button>`}</div>`;
+  document.body.appendChild(o);o.querySelector('.cele-card>button:last-child').onclick=()=>o.remove();
+  if(!wins.length)return;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cv=o.querySelector('canvas'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
   const cols=['#d4ff3a','#9be15d','#22c55e','#1f9d55','#ffffff'];
@@ -919,6 +969,8 @@ document.addEventListener('click',e=>{
   if('away' in b.dataset){S.set.away=!S.set.away;save();renderToday();return}
   if(b.dataset.round){const dd=dayDone(),n=Number(b.dataset.round);dd.rounds=(dd.rounds||0)>=n?n-1:n;dd.base=dd.rounds>=1;save();renderToday();header();return}
   if(b.dataset.mark){const dd=dayDone();dd[b.dataset.mark]=!dd[b.dataset.mark];save();renderToday();header();if(dd[b.dataset.mark])toast('Logged');return}
+  if(b.dataset.feel!=null){const dd=dayDone(),v=Number(b.dataset.feel);dd.feel=dd.feel===v?null:v;if(dd.feel==null)delete dd.feel;save();const y=scrollY;renderToday();scrollTo(0,y);if(dd.feel!=null)toast(v>0?'Noted. Next session steps up.':v<0?'Noted. Next session eases off.':'Noted. Same again next time.');return}
+  if('recap' in b.dataset){const l=[...S.tests].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.id<b.id?1:-1)[0];if(l)recap(l.id);return}
   if(b.dataset.del){S.tests=S.tests.filter(t=>t.id!==b.dataset.del);save();renderTest();header();toast('Deleted');return}
   if(b.parentElement?.id==='seg-situp'){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
   switch(b.id){
@@ -931,7 +983,7 @@ document.addEventListener('click',e=>{
         const pb=b.best!=null&&better(g,v,b.best);if(pb)S.pbs.push({date,k:g.k,v});
         const lvl=a.strMet&&!b.strMet?'Stretch met':a.minMet&&!b.minMet?'Minimum met':'';
         if(pb||lvl)wins.push({g,v,met:lvl})}
-      save();draft={};show('progress');wins.length?celebrate(wins):toast('Results saved');break}
+      save();draft={};show('progress');recap(S.tests[S.tests.length-1].id,wins);break}
     case 'openBeep':openPlayer('beep');break;
     case 'openWatch':openPlayer('watch');break;
     case 'p-start':{unlockAudio();const m=$('player').dataset.mode;m==='beep'?startBeep():m==='watch'?startWatch():m==='hold'?startHold():startMinute(m);break}
