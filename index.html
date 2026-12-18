@@ -641,10 +641,21 @@ function renderProgress(){
 }
 
 /* ---------- Test ---------- */
-let draft={};
+/* weekly test draft: every value is kept on the phone as it's entered, so a long test survives the app closing */
+const DKEY='testprep-draft',DF=['tdate','f-kg','f-gripDom','f-gripNon','f-agil','f-push','f-feet','f-bl','f-bs'];
+let draft=(()=>{try{return JSON.parse(localStorage.getItem(DKEY))||{}}catch(e){return{}}})();
+function saveDraft(){if(!$('saveTest'))return;const d={};for(const id of DF){const e=$(id);if(e&&e.value!=='')d[id]=e.value}
+  const sv=document.querySelector('#seg-situp .on')?.dataset.v;if(sv)d.situp=sv;
+  if(d.tdate===today()&&Object.keys(d).length===1)delete d.tdate;
+  draft=d;try{Object.keys(d).length?localStorage.setItem(DKEY,JSON.stringify({...d,at:Date.now()})):localStorage.removeItem(DKEY)}catch(e){}
+  const n=$('draftNote');if(n)n.hidden=!Object.keys(d).length}
+function clearDraft(){draft={};try{localStorage.removeItem(DKEY)}catch(e){}}
+function fillDraft(){for(const id of DF){const e=$(id);if(e&&draft[id]!=null)e.value=draft[id]}
+  if(draft.situp!=null)document.querySelectorAll('#seg-situp button').forEach(x=>x.classList.toggle('on',x.dataset.v===draft.situp))}
+addEventListener('pagehide',saveDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
 function renderTest(){
   const last=[...S.tests].sort((a,b)=>a.date<b.date?1:-1);
-  let h=`<div class="card"><h2>Weekly test</h2><p class="mute">Easiest on the body first, biggest efforts last: weigh-in, grip, sit-up technique, Illinois agility, push-ups, feet-held sit-ups, then the beep test. Rest 3 to 5 minutes between events. Leave blank anything you skip.</p>
+  let h=`<div class="card"><h2>Weekly test</h2><p class="mute" id="draftNote" style="color:var(--a);margin:0 0 6px"${Object.keys(draft).filter(k=>k!=='at').length?'':' hidden'}>In progress: every value is saved on this phone as you enter it, so you can close the app between events. <button class="ghost" id="discardDraft" style="padding:2px 6px;min-height:0">Clear</button></p><p class="mute">Easiest on the body first, biggest efforts last: weigh-in, grip, sit-up technique, Illinois agility, push-ups, feet-held sit-ups, then the beep test. Rest 3 to 5 minutes between events. Leave blank anything you skip.</p>
   <div class="two"><div><label for="tdate">Date</label><input id="tdate" type="date" value="${draft.date||today()}"></div><div></div></div>
   <label data-step="1" for="f-kg">Weigh-in (kg)</label><input id="f-kg" type="number" inputmode="decimal" step="0.1" placeholder="optional, before you start">
   <div class="two"><div><label data-step="2" for="f-gripDom">${infoBtn('test-gripDom','Grip, dominant')}Grip, dominant</label><input id="f-gripDom" type="number" inputmode="decimal" placeholder="target 45"></div><div><label for="f-gripNon">${infoBtn('test-gripNon','Grip, non-dominant')}Grip, non-dominant</label><input id="f-gripNon" type="number" inputmode="decimal" placeholder="target 40"></div></div>
@@ -655,7 +666,7 @@ function renderTest(){
   <label data-step="7">${infoBtn('test-beep','Beep test')}Beep test reached</label><div class="row"><div class="two" style="flex:1"><input id="f-bl" type="number" inputmode="numeric" placeholder="Level"><input id="f-bs" type="number" inputmode="numeric" placeholder="Shuttle"></div><button class="or" id="openBeep">Beep test</button></div>
   <button id="saveTest" style="width:100%;margin-top:16px">Save results</button></div>`;
   h+=`<div class="card"><h3>Past tests</h3>${last.length?last.map(t=>`<div class="drill"><div class="row"><b>${nice(t.date)}</b><button class="ghost" data-del="${esc(t.id)}">Delete</button></div><div class="mute">${GOALS.filter(g=>t.r[g.k]!=null).map(g=>`${g.n}: ${fmt(g,t.r[g.k])}`).join(' · ')}</div></div>`).join(''):'<p class="mute">Your results will show here.</p>'}</div>`;
-  $('v-test').innerHTML=h;
+  $('v-test').innerHTML=h;fillDraft();
 }
 function readTest(){
   const n=id=>{const v=$(id).value;return v===''?null:Number(v)};
@@ -984,32 +995,33 @@ document.addEventListener('click',e=>{
   if(b.dataset.feel!=null){const dd=dayDone(),v=Number(b.dataset.feel);dd.feel=dd.feel===v?null:v;if(dd.feel==null)delete dd.feel;save();const y=scrollY;renderToday();scrollTo(0,y);if(dd.feel!=null)toast(v>0?'Noted. Next session steps up.':v<0?'Noted. Next session eases off.':'Noted. Same again next time.');return}
   if('recap' in b.dataset){const l=[...S.tests].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.id<b.id?1:-1)[0];if(l)recap(l.id);return}
   if(b.dataset.del){S.tests=S.tests.filter(t=>t.id!==b.dataset.del);save();renderTest();header();toast('Deleted');return}
-  if(b.parentElement?.id==='seg-situp'){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(b.parentElement?.id==='seg-situp'){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));saveDraft();return}
   switch(b.id){
     case 'savekg':{const v=Number($('kg').value);if(v>30&&v<300){S.weights.push({date:today(),kg:v});save();renderToday();toast('Saved')}break}
+    case 'discardDraft':clearDraft();renderTest();toast('Cleared');break;
     case 'saveTest':{const r=readTest(),kg=Number($('f-kg').value);const hasKg=kg>30&&kg<300;if(!Object.keys(r).length&&!hasKg){toast('Nothing entered yet');break}
       const before=Object.fromEntries(GOALS.map(g=>[g.k,stat(g)]));const date=$('tdate').value||today();
-      if(hasKg)S.weights.push({date,kg});if(!Object.keys(r).length){save();toast('Weight saved');show('progress');break}
+      if(hasKg)S.weights.push({date,kg});if(!Object.keys(r).length){save();clearDraft();toast('Weight saved');show('progress');break}
       S.tests.push({id:Date.now().toString(36),date,r});S.pbs??=[];const wins=[];
       for(const g of GOALS){const v=r[g.k],b=before[g.k];if(v==null)continue;const a=stat(g);
         const pb=b.best!=null&&better(g,v,b.best);if(pb)S.pbs.push({date,k:g.k,v});
         const lvl=a.strMet&&!b.strMet?'Stretch met':a.minMet&&!b.minMet?'Minimum met':'';
         if(pb||lvl)wins.push({g,v,met:lvl})}
-      save();draft={};show('progress');recap(S.tests[S.tests.length-1].id,wins);break}
+      save();clearDraft();show('progress');recap(S.tests[S.tests.length-1].id,wins);break}
     case 'openBeep':openPlayer('beep');break;
     case 'openWatch':openPlayer('watch');break;
     case 'p-start':{unlockAudio();const m=$('player').dataset.mode;m==='beep'?startBeep():m==='watch'?startWatch():m==='hold'?startHold():startMinute(m);break}
     case 'h-stop':stopHold();break;
     case 'm-rep':if(mt&&!mt.done&&performance.now()/1000>=mt.go){mt.reps++;$('m-rep').textContent=`+1 rep · ${mt.reps}`;try{navigator.vibrate?.(15)}catch(e){}}break;
     case 'm-stop':stopMinute(true);break;
-    case 'm-use':$('f-'+mt.k).value=$('m-n').value;mt=null;$('player').classList.remove('on');break;
+    case 'm-use':$('f-'+mt.k).value=$('m-n').value;saveDraft();mt=null;$('player').classList.remove('on');break;
     case 'p-snd':soundTest();toast('Beep, beep, beeep. No sound? Check the volume and silent switch.');break;
     case 'p-out':finishBeep();break;
     case 'p-stop':beepRun=null;stopAudio();resetPlayer();break;
     case 'p-again':beepRun=null;sw=null;mt=null;hr=null;stopAudio();resetPlayer();break;
-    case 'p-use':$('f-bl').value=$('p-L').value;$('f-bs').value=$('p-S').value;$('player').classList.remove('on');break;
+    case 'p-use':$('f-bl').value=$('p-L').value;$('f-bs').value=$('p-S').value;saveDraft();$('player').classList.remove('on');break;
     case 'w-stop':stopWatch();break;
-    case 'w-use':$('f-agil').value=sw.val;sw=null;$('player').classList.remove('on');break;
+    case 'w-use':$('f-agil').value=sw.val;saveDraft();sw=null;$('player').classList.remove('on');break;
     case 'p-close':beepRun=null;sw=null;mt=null;hr=null;stopAudio();$('player').classList.remove('on');break;
     case 'ics':ics();break;
     case 'newkey':{const a=crypto.getRandomValues(new Uint8Array(16));S.set.pcKey=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');save();renderSettings();toast('New key made. Re-run the PC installer with it.');break}
@@ -1019,6 +1031,7 @@ document.addEventListener('click',e=>{
     case 'imp':{try{const raw=$('bk').value.trim();const d=JSON.parse(raw.startsWith('{')?raw:b64d(raw));if(!d.tests)throw 0;S={...structuredClone(DEF),...d,set:{...DEF.set,...d.set}};save();toast('Restored');show('progress')}catch(e){toast('That doesn\'t look like a backup')}break}
   }
 });
+document.addEventListener('input',e=>{if(e.target.closest?.('#v-test'))saveDraft()});
 document.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='s-date'&&e.target.value)S.set.testDate=e.target.value;
