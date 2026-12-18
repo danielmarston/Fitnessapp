@@ -121,9 +121,21 @@ svg.dia{width:100%;display:block;margin:14px 0 4px;background:#111214;border-rad
 .dia .path{stroke:var(--a);fill:none;stroke-width:2;stroke-dasharray:5 4}
 .dia text{fill:var(--mute);font:10px 'JetBrains Mono',ui-monospace,monospace}.dia text.sm{font-size:8.5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* loading screen: a stopwatch hand sweeps while the app gets ready */
+#splash{position:fixed;inset:0;z-index:60;background:#0b0b0c;display:grid;place-items:center;align-content:center;gap:18px;color:#d4ff3a;transition:opacity .35s ease,visibility .35s}
+#splash.off{opacity:0;visibility:hidden}
+#splash svg{width:112px;height:112px}
+#splash .hand{transform-origin:50px 56px;animation:sweep 1.2s linear infinite}
+#splash .ring{stroke-dasharray:226;stroke-dashoffset:226;animation:fill 1.2s ease-out forwards}
+#splash b{font:700 34px/1 'Barlow Condensed',Barlow,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:#f2f2f2}
+#splash span{font:500 13px/1 'JetBrains Mono',ui-monospace,monospace;color:#9aa0a8;letter-spacing:1px;text-transform:uppercase}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@keyframes fill{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){#splash .hand,#splash .ring{animation:none;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M42 8h16M50 8v8M78 24l5-5" stroke-width="6"/><circle cx="50" cy="56" r="36" stroke="#2a2c30" stroke-width="6"/><circle class="ring" cx="50" cy="56" r="36" stroke-width="6" transform="rotate(-90 50 56)"/><path class="hand" d="M50 56V30" stroke-width="5"/><circle cx="50" cy="56" r="5" fill="currentColor" stroke="none"/></svg><b>Test prep</b><span>Loading today</span></div>
 <header>
   <div class="sub" id="hdate"></div>
   <h1 id="htitle">Test prep</h1>
@@ -1020,6 +1032,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){VIEWS[cur
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 show(location.hash.slice(1) in VIEWS?location.hash.slice(1):'today');
 syncSW();nudge();
+// hide the loading screen once the app has drawn and fonts are in, showing it at least 0.8 s so it doesn't flash
+{const t0=performance.now(),hide=()=>{const e=$('splash');if(!e||e.classList.contains('off'))return;e.classList.add('off');setTimeout(()=>e.remove(),400)};
+ const go=()=>setTimeout(hide,Math.max(0,800-(performance.now()-t0)));(document.fonts?.ready||Promise.resolve()).then(go,go);setTimeout(hide,3000)}
 }
 </script>
 </body>
